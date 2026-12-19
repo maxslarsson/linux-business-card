@@ -1,0 +1,16 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "445ac0b5-c07a-4cff-b294-95f9d0cefcb8")
+	(paper "A4")
+	(title_block
+		(title "Linux business card")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
