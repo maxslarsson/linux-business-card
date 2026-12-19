@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  card:
+    # The card config hardcodes localSystem = "aarch64-linux".
+    runs-on: ubuntu-26.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          # No FlakeHub account.
+          use-flakehub: false
+          use-gha-cache: true
+      - run: nix build --print-build-logs .#mixosConfigurations.card.config.system.build.toplevel
+      - run: nix shell --inputs-from . nixpkgs#expect --command expect .github/boot-in-qemu.exp
+  hardware:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          use-flakehub: false
+          use-gha-cache: true
+      - run: nix build --print-build-logs .#card.hardware
+      - run: cp -rL result hardware-outputs
+      # Download with: gh run download -n hardware
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hardware
+          path: hardware-outputs/
+          if-no-files-found: error

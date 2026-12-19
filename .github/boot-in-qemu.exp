@@ -1,0 +1,14 @@
+# Boots `nix run .#card-qemu` to a root shell and prints free memory. Exits 1 if it doesn't get there.
+set timeout 1200
+expect_after {
+  timeout { send_user "\nTimed out\n"; exit 1 }
+  eof { send_user "\nQEMU exited early\n"; exit 1 }
+}
+spawn nix run .#card-qemu
+expect "Please press Enter to activate this console."
+send "\r"
+expect -re {# $}
+send "free\r"
+expect -re {Mem:.*# $}
+send "\x01x"
+expect eof
