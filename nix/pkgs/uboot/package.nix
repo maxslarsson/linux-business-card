@@ -1,5 +1,6 @@
 {
   buildUBoot,
+  lib,
   debug ? false,
 }:
 let
@@ -69,11 +70,24 @@ let
     # CONFIG_REGEX is not set
   '';
 
-  # A debug build waits 2 s for a key that stops U-Boot at its prompt.
+  # What card.debug changes.
+  # A debug build waits 2 s for a key that stops U-Boot at its prompt, prints everything, and passes the kernel no command line, so the kernel uses its built-in earlycon.
   # Otherwise U-Boot boots at once without reading the console, so noise on an unconnected RX pin can't stop it either.
-  bootDelayConfig = ''
-    CONFIG_BOOTDELAY=${if debug then "2" else "-2"}
-  '';
+  # It also prints nothing and tells the kernel to be quiet, since the CPU waits out every byte on the 115200 baud console.
+  debugConfig =
+    if debug then
+      ''
+        CONFIG_BOOTDELAY=2
+      ''
+    else
+      ''
+        CONFIG_BOOTDELAY=-2
+        CONFIG_SILENT_CONSOLE=y
+        # Linux keeps its console, which U-Boot would otherwise turn off too.
+        CONFIG_SILENT_U_BOOT_ONLY=y
+        CONFIG_USE_BOOTARGS=y
+        CONFIG_BOOTARGS="quiet"
+      '';
 in
 buildUBoot {
   # The Lichee Pi Zero, U-Boot's V3s reference board.
@@ -81,11 +95,13 @@ buildUBoot {
   filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
   extraConfig =
     trimConfig
-    + bootDelayConfig
+    + debugConfig
     + ''
       CONFIG_BOOTCOMMAND="load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
     '';
-  # card-qemu's U-Boot turns off the same features, and waits only when this one does.
-  passthru = { inherit trimConfig bootDelayConfig; };
+  # SILENT_CONSOLE silences U-Boot when `silent` is in the environment it starts with. sunxi has no environment file of its own.
+  preConfigure = lib.optionalString (!debug) "echo silent=1 > board/sunxi/sunxi.env";
+  # card-qemu's U-Boot turns off the same features, and follows card.debug as this one does.
+  passthru = { inherit trimConfig debugConfig debug; };
   extraMeta.platforms = [ "armv7l-linux" ];
 }
