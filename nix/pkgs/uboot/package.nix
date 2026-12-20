@@ -88,6 +88,10 @@ let
         CONFIG_SILENT_CONSOLE=y
         # Linux keeps its console, which U-Boot would otherwise turn off too.
         CONFIG_SILENT_U_BOOT_ONLY=y
+        # The SPL's banner and its "Trying to boot from" line. SPL_SILENT_CONSOLE follows SILENT_CONSOLE only when the defconfig sets it.
+        # sunxi's SPL still prints "DRAM: 64 MiB".
+        # CONFIG_SPL_BANNER_PRINT is not set
+        CONFIG_SPL_SILENT_CONSOLE=y
         CONFIG_USE_BOOTARGS=y
         CONFIG_BOOTARGS="quiet"
       '';
