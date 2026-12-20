@@ -35,8 +35,13 @@ let
     # Kermit, YMODEM and S-record downloads over the serial console: everything U-Boot loads is on the SD card.
     # CONFIG_CMD_LOADB is not set
     # CONFIG_CMD_LOADS is not set
-    # gzip: nothing in the FIT is compressed for U-Boot. The zImage unpacks itself and the kernel unpacks the initrd.
+    # Decompressors: nothing in the FIT is compressed for U-Boot. The zImage unpacks itself and the kernel unpacks the initrd.
     # CONFIG_GZIP is not set
+    # CONFIG_LZMA is not set
+    # CONFIG_LZ4 is not set
+    # CONFIG_LZO is not set
+    # CONFIG_BZIP2 is not set
+    # CONFIG_ZSTD is not set
     # USB and I2C: the V3s board has no USB or I2C device that U-Boot drives.
     # CONFIG_USB is not set
     # CONFIG_USB_GADGET is not set
