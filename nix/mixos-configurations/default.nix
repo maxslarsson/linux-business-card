@@ -18,3 +18,9 @@ mapAttrs (
     ];
   }
 ) (filterAttrs (_: type: type == "directory") (builtins.readDir ./.))
+// {
+  # The card with card.debug on. It extends the card's system, hostname included, so the two differ only in what card.debug changes.
+  card-debug = inputs.self.mixosConfigurations.card.extendModules {
+    modules = [ { card.debug = true; } ];
+  };
+}

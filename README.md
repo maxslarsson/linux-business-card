@@ -33,7 +33,8 @@ QEMU's `virt` machine boots the same SD image through U-Boot, `card-debug-qemu` 
 
 ## Repository layout
 
-- `nix/mixos-configurations/card/` is the card's MixOS configuration. `default.nix` declares `card.debug`, `fit-image.nix` builds the FIT, and `sd-image.nix` builds U-Boot for `card.debug` and the SD image. `card-debug/` turns `card.debug` on. `mixos-netlink-seq.patch` fixes MixOS's init on 32-bit ARM, where it panicked bringing up the loopback interface.
+- `nix/mixos-configurations/default.nix` makes one MixOS system per folder, and `card-debug` from `card` with `card.debug` on.
+- `nix/mixos-configurations/card/` is the card's MixOS configuration. `default.nix` declares `card.debug`, `fit-image.nix` builds the FIT, and `sd-image.nix` builds U-Boot for `card.debug` and the SD image. `mixos-netlink-seq.patch` fixes MixOS's init on 32-bit ARM, where it panicked bringing up the loopback interface.
 - `nix/pkgs/linux/` is the kernel. `.config` is the card's whole config: tinyconfig plus only what the V3s needs to boot MixOS to a shell on its serial console, and the UART driver of QEMU's `virt` machine.
 - `nix/pkgs/uboot/` is mainline U-Boot for the Lichee Pi Zero, with a boot command that loads the FIT from the SD card. It turns off the features that boot doesn't use, such as UEFI, standard boot and USB. With `machine = "virt"`, it builds the same U-Boot for QEMU's `virt` machine instead.
 - `nix/packages.nix` defines `card-qemu` and `card-debug-qemu`.
