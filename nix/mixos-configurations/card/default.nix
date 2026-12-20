@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   pkgs,
   ...
@@ -13,22 +12,6 @@
   options.card.debug = lib.mkEnableOption "the debug build, for bringing up a board";
 
   config = {
-    nixpkgs.pkgs = import inputs.nixpkgs {
-      localSystem = "aarch64-linux";
-      crossSystem = {
-        config = "armv7l-unknown-linux-musleabihf";
-        # The V3s's one Cortex-A7, with NEON and VFPv4.
-        gcc = {
-          cpu = "cortex-a7";
-          fpu = "neon-vfpv4";
-        };
-      };
-      overlays = [
-        inputs.mixos.overlays.default
-        inputs.self.overlays.default
-      ];
-    };
-
     boot.kernelPackages = pkgs.linuxPackagesFor pkgs.v3s.linux;
     # Zig's std makes the 32-bit time syscalls on 32-bit ARM (clock_gettime is syscall 263 there), which exist only with this. MixOS doesn't check for it.
     boot.requiredKernelConfig.COMPAT_32BIT_TIME = lib.kernel.yes;
