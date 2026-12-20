@@ -1,6 +1,7 @@
 { inputs, pkgs, ... }:
 {
   imports = [
+    ./debug.nix
     ./fit-image.nix
     ./sd-image.nix
   ];

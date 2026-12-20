@@ -1,4 +1,7 @@
-{ buildUBoot }:
+{
+  buildUBoot,
+  debug ? false,
+}:
 let
   # sunxi's ramdisk_addr_r with 64 MiB of DRAM, the end of the load area (include/configs/sunxi-common.h).
   fitAddr = "0x41c00000";
@@ -60,15 +63,24 @@ let
     # CONFIG_BOOTM_VXWORKS is not set
     # CONFIG_REGEX is not set
   '';
+
+  # A debug build waits 2 s for a key that stops U-Boot at its prompt.
+  # Otherwise U-Boot boots at once without reading the console, so noise on an unconnected RX pin can't stop it either.
+  bootDelayConfig = ''
+    CONFIG_BOOTDELAY=${if debug then "2" else "-2"}
+  '';
 in
 buildUBoot {
   # The Lichee Pi Zero, U-Boot's V3s reference board.
   defconfig = "LicheePi_Zero_defconfig";
   filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
-  extraConfig = trimConfig + ''
-    CONFIG_BOOTCOMMAND="load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
-  '';
-  # card-qemu's U-Boot turns off the same features.
-  passthru = { inherit trimConfig; };
+  extraConfig =
+    trimConfig
+    + bootDelayConfig
+    + ''
+      CONFIG_BOOTCOMMAND="load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
+    '';
+  # card-qemu's U-Boot turns off the same features, and waits only when this one does.
+  passthru = { inherit trimConfig bootDelayConfig; };
   extraMeta.platforms = [ "armv7l-linux" ];
 }

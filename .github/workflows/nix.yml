@@ -19,4 +19,4 @@ jobs:
           # No FlakeHub account.
           use-flakehub: false
           use-gha-cache: true
-      - run: nix build --print-build-logs .#mixosConfigurations.card.config.system.build.sdImage .#card-qemu
+      - run: nix build --print-build-logs .#mixosConfigurations.card.config.system.build.sdImage .#mixosConfigurations.card-debug.config.system.build.sdImage .#card-qemu

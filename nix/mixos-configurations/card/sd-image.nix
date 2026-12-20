@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 let
-  uboot = "${pkgs.v3s.uboot}/u-boot-sunxi-with-spl.bin";
+  uboot = "${config.system.build.uboot}/u-boot-sunxi-with-spl.bin";
   # The sunxi boot ROM reads the SPL at 8 KiB on SD.
   ubootOffsetKiB = 8;
   # U-Boot's bootcmd loads fitImage.itb from this partition (mmc 0:1).
