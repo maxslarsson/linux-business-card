@@ -2,9 +2,12 @@
   buildUBoot,
   lib,
   debug ? false,
+  # "v3s", or "virt" for QEMU's virt machine, where card-qemu boots a card SD image with QEMU's device tree in place of the V3s's.
+  machine ? "v3s",
 }:
 let
   # sunxi's ramdisk_addr_r with 64 MiB of DRAM, the end of the load area (include/configs/sunxi-common.h).
+  # QEMU's virt machine puts its RAM at the same address, so this fits in the 64 MiB card-qemu gives it too.
   fitAddr = "0x41c00000";
 
   # Features the card's boot never uses. The bootcmd needs only SD reads, FAT reads, FIT, hush for its &&, and the serial console.
@@ -88,20 +91,39 @@ let
         CONFIG_USE_BOOTARGS=y
         CONFIG_BOOTARGS="quiet"
       '';
+
+  machines = {
+    v3s = {
+      # The Lichee Pi Zero, U-Boot's V3s reference board.
+      defconfig = "LicheePi_Zero_defconfig";
+      file = "u-boot-sunxi-with-spl.bin";
+      # sunxi has no environment file of its own.
+      env = "board/sunxi/sunxi.env";
+      kconfig = ''
+        CONFIG_BOOTCOMMAND="load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
+      '';
+    };
+    virt = {
+      defconfig = "qemu_arm_defconfig";
+      file = "u-boot.bin";
+      env = "board/emulation/qemu-arm/qemu-arm.env";
+      kconfig = ''
+        # The V3s U-Boot's malloc size. qemu_arm's 16 MiB, under its 16 MiB stack reservation, would leave no room for the FIT at fitAddr.
+        CONFIG_SYS_MALLOC_LEN=0x220000
+        # qemu_arm's unit tests need GPT, and its preboot runs `usb start`. The card's U-Boot has neither.
+        # CONFIG_UNIT_TEST is not set
+        CONFIG_PREBOOT=""
+        CONFIG_BOOTCOMMAND="load virtio 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr} ${fitAddr} ''${fdtcontroladdr}"
+      '';
+    };
+  };
+  board = machines.${machine};
 in
 buildUBoot {
-  # The Lichee Pi Zero, U-Boot's V3s reference board.
-  defconfig = "LicheePi_Zero_defconfig";
-  filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
-  extraConfig =
-    trimConfig
-    + debugConfig
-    + ''
-      CONFIG_BOOTCOMMAND="load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
-    '';
-  # SILENT_CONSOLE silences U-Boot when `silent` is in the environment it starts with. sunxi has no environment file of its own.
-  preConfigure = lib.optionalString (!debug) "echo silent=1 > board/sunxi/sunxi.env";
-  # card-qemu's U-Boot turns off the same features, and follows card.debug as this one does.
-  passthru = { inherit trimConfig debugConfig debug; };
+  inherit (board) defconfig;
+  filesToInstall = [ board.file ];
+  extraConfig = trimConfig + debugConfig + board.kconfig;
+  # SILENT_CONSOLE silences U-Boot when `silent` is in the environment it starts with.
+  preConfigure = lib.optionalString (!debug) "printf '\\nsilent=1\\n' >> ${board.env}";
   extraMeta.platforms = [ "armv7l-linux" ];
 }
