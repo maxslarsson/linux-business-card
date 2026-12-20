@@ -1,0 +1,30 @@
+# linux-business-card
+
+The Linux image for a business card built around the Allwinner V3s, an ARM chip with one Cortex-A7 core and 64 MB of DDR2 inside the package. The image is built with Nix and [MixOS](https://codeberg.org/jmbaur/mixos), a minimal Linux built with Nix. The layout follows [imx9-mixos-demo](https://github.com/maxslarsson/imx9-mixos-demo).
+
+The card boots mainline U-Boot, then mainline Linux. Until the card's own board exists, both are built for the Lichee Pi Zero, the V3s board that U-Boot and Linux already support.
+
+## Build the SD image
+
+Builds run on aarch64-linux, or on a Mac with a Linux builder.
+
+```sh
+nix build .#mixosConfigurations.card.config.system.build.sdImage
+```
+
+`result/sd.img` holds U-Boot at 8 KiB and a FAT partition with `fitImage.itb`: the kernel, the device tree and the initrd. The initrd holds the whole system as one erofs image, so the system runs from RAM. Write it to a microSD card with `dd`.
+
+## Boot in QEMU
+
+```sh
+nix run .#card-qemu
+```
+
+QEMU's `virt` machine boots the same SD image through U-Boot, on a Cortex-A7 with 64 MB of RAM like the V3s. QEMU has no V3s, so its U-Boot hands the kernel QEMU's device tree instead of the Lichee Pi Zero's. The serial console stays in your terminal. Press Ctrl-A and then x to quit.
+
+## Repository layout
+
+- `nix/mixos-configurations/card/` is the card's MixOS configuration. `fit-image.nix` builds the FIT, and `sd-image.nix` builds the SD image. `mixos-netlink-seq.patch` fixes MixOS's init on 32-bit ARM, where it panicked bringing up the loopback interface.
+- `nix/pkgs/linux/` is the kernel. `.config` is the card's whole config: tinyconfig plus only what the V3s needs to boot MixOS to a shell on its serial console, and the UART driver of QEMU's `virt` machine.
+- `nix/pkgs/uboot/` is mainline U-Boot for the Lichee Pi Zero, with a boot command that loads the FIT from the SD card.
+- `nix/packages.nix` defines `card-qemu`.
