@@ -2,13 +2,73 @@
 let
   # sunxi's ramdisk_addr_r with 64 MiB of DRAM, the end of the load area (include/configs/sunxi-common.h).
   fitAddr = "0x41c00000";
+
+  # Features the card's boot never uses. The bootcmd needs only SD reads, FAT reads, FIT, hush for its &&, and the serial console.
+  # These lines follow the defconfig's expanded .config, where turning an option off leaves on what it turned on, so each group lists those too.
+  trimConfig = ''
+    # UEFI: the card boots a FIT with bootm, never an EFI application.
+    # CONFIG_EFI_LOADER is not set
+    # Standard boot, distro boot and extlinux scan disks for something to boot. The bootcmd names the one FIT.
+    # CONFIG_BOOTSTD is not set
+    # CONFIG_DISTRO_DEFAULTS is not set
+    # CONFIG_CMD_SYSBOOT is not set
+    # DISTRO_DEFAULTS turned these on, and the bootcmd needs them.
+    CONFIG_USE_BOOTCOMMAND=y
+    CONFIG_HUSH_PARSER=y
+    # ext2/ext4: the boot partition is FAT.
+    # CONFIG_FS_EXT4 is not set
+    # CONFIG_CMD_EXT2 is not set
+    # CONFIG_CMD_EXT4 is not set
+    # GPT and ISO partition tables: the SD card has an MBR.
+    # CONFIG_EFI_PARTITION is not set
+    # CONFIG_ISO_PARTITION is not set
+    # CONFIG_CMD_GPT is not set
+    # The environment comes from the build on every boot, so U-Boot never writes uboot.env to the boot partition. setenv still works until reset.
+    # CONFIG_ENV_IS_IN_FAT is not set
+    # CONFIG_FAT_WRITE is not set
+    # Writes to the SD card: U-Boot only reads it.
+    # CONFIG_MMC_WRITE is not set
+    # CONFIG_MMC_HW_PARTITIONING is not set
+    # Kermit, YMODEM and S-record downloads over the serial console: everything U-Boot loads is on the SD card.
+    # CONFIG_CMD_LOADB is not set
+    # CONFIG_CMD_LOADS is not set
+    # gzip: nothing in the FIT is compressed for U-Boot. The zImage unpacks itself and the kernel unpacks the initrd.
+    # CONFIG_GZIP is not set
+    # USB and I2C: the V3s board has no USB or I2C device that U-Boot drives.
+    # CONFIG_USB is not set
+    # CONFIG_USB_GADGET is not set
+    # CONFIG_I2C is not set
+    # Device tree overlays, and the symbols they need in U-Boot's own device tree: the FIT has one whole device tree.
+    # CONFIG_OF_LIBFDT_OVERLAY is not set
+    # SHA-256: the FIT's hashes are CRC32.
+    # CONFIG_SHA256 is not set
+    # Scripting, environment import and export, other operating systems' boot formats, and other commands nothing runs.
+    # CONFIG_CMD_RANDOM is not set
+    # CONFIG_CMD_BIND is not set
+    # CONFIG_CMD_ITEST is not set
+    # CONFIG_CMD_SETEXPR is not set
+    # CONFIG_CMD_BLOCK_CACHE is not set
+    # CONFIG_CMD_EXPORTENV is not set
+    # CONFIG_CMD_IMPORTENV is not set
+    # CONFIG_CMD_CYCLIC is not set
+    # CONFIG_CMD_SOURCE is not set
+    # CONFIG_CMD_XIMG is not set
+    # CONFIG_CMD_IMI is not set
+    # CONFIG_CMD_ELF is not set
+    # CONFIG_BOOTM_PLAN9 is not set
+    # CONFIG_BOOTM_RTEMS is not set
+    # CONFIG_BOOTM_VXWORKS is not set
+    # CONFIG_REGEX is not set
+  '';
 in
 buildUBoot {
   # The Lichee Pi Zero, U-Boot's V3s reference board.
   defconfig = "LicheePi_Zero_defconfig";
   filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
-  extraConfig = ''
+  extraConfig = trimConfig + ''
     CONFIG_BOOTCOMMAND="load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
   '';
+  # card-qemu's U-Boot turns off the same features.
+  passthru = { inherit trimConfig; };
   extraMeta.platforms = [ "armv7l-linux" ];
 }

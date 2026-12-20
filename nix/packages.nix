@@ -6,12 +6,16 @@ let
   fitAddr = "0x41c00000";
 
   # QEMU can't run the V3s's U-Boot, so this U-Boot boots the card's SD image, with QEMU's device tree in place of the V3s's.
+  # It turns off the features the card's U-Boot turns off, so the image boots here without them too.
   uboot = nixpkgs.pkgs.buildUBoot {
     defconfig = "qemu_arm_defconfig";
     filesToInstall = [ "u-boot.bin" ];
-    extraConfig = ''
+    extraConfig = nixpkgs.pkgs.v3s.uboot.trimConfig + ''
       # The V3s U-Boot's malloc size. qemu_arm's 16 MiB, under its 16 MiB stack reservation, would leave no room for the FIT at fitAddr.
       CONFIG_SYS_MALLOC_LEN=0x220000
+      # qemu_arm's unit tests need GPT, and its preboot runs `usb start`. The card's U-Boot has neither.
+      # CONFIG_UNIT_TEST is not set
+      CONFIG_PREBOOT=""
       CONFIG_BOOTCOMMAND="load virtio 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr} ${fitAddr} ''${fdtcontroladdr}"
     '';
     extraMeta.platforms = [ "armv7l-linux" ];
