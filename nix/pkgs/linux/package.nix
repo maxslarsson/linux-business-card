@@ -135,23 +135,18 @@ let
     COMPACTION = no;
     SWAP = no;
   };
+
+  # buildLinux only writes the .config. It always installs modules, so it can't build a kernel without them.
+  configfile =
+    (buildLinux (
+      source
+      // {
+        inherit structuredExtraConfig;
+        defconfig = "tinyconfig";
+        enableCommonConfig = false;
+        # Fail when an option doesn't exist or doesn't take effect. buildLinux only warns on 32-bit ARM.
+        ignoreConfigErrors = false;
+      }
+    )).configfile;
 in
-# buildLinux only writes the .config. It always installs modules, so it can't build a kernel without them.
-linuxManualConfig (
-  source
-  // {
-    inherit
-      (buildLinux (
-        source
-        // {
-          inherit structuredExtraConfig;
-          defconfig = "tinyconfig";
-          enableCommonConfig = false;
-          # Fail when an option doesn't exist or doesn't take effect. buildLinux only warns on 32-bit ARM.
-          ignoreConfigErrors = false;
-        }
-      ))
-      configfile
-      ;
-  }
-)
+linuxManualConfig (source // { inherit configfile; })
