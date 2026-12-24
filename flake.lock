@@ -25,10 +25,10 @@
         "pyproject-nix": "pyproject-nix"
       },
       "locked": {
-        "lastModified": 1797457159,
-        "narHash": "sha256-DP6maLFpxzTM0DwaZV6Reb/PoMkD3qrH4Y6yWk4BXZQ=",
+        "lastModified": 1797907402,
+        "narHash": "sha256-06Sq1+KSWaWcGFTQL1PjPWem6NKKvHvemSn8E7Cu0Xo=",
         "ref": "refs/heads/main",
-        "rev": "5e7359cd3d9280a389c25f397bbaeeb7b79e8e21",
+        "rev": "a2580537e52f78a6951dfbf8d74116491bc50ee0",
         "shallow": true,
         "type": "git",
         "url": "https://codeberg.org/jmbaur/mixos"
