@@ -12,7 +12,7 @@ let
     kernelPatches = args.kernelPatches or [ ];
 
     defconfig = "tinyconfig";
-    structuredExtraConfig = import ./options.nix lib.kernel;
+    structuredExtraConfig = import ./options.nix lib;
     # Leave out the options nixpkgs sets for every kernel.
     enableCommonConfig = false;
     # Fail when an option doesn't exist or doesn't take effect. buildLinux only warns on 32-bit ARM.
