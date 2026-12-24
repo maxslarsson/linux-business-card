@@ -14,9 +14,9 @@ nix build .#mixosConfigurations.card.config.system.build.sdImage
 
 `result/sd.img` holds U-Boot at 8 KiB and a FAT partition with `fitImage.itb`: the kernel, the device tree and the initrd. The initrd holds the whole system as one erofs image, so the system runs from RAM. Write it to a microSD card with `dd`.
 
-This build boots as fast as it can. U-Boot boots at once, never reads the serial console and prints nothing, and the kernel boots with `quiet`, so the console shows only kernel errors before MixOS's shell.
+This build boots as fast as it can. U-Boot boots at once and never reads the serial console. The kernel boots with `quiet`, so after U-Boot's messages the console shows only kernel errors before MixOS's shell.
 
-For bringing up a board, build `card-debug` instead. It is the same system with `card.debug` on: U-Boot waits 2 s for a key that stops it at its prompt and prints everything, and the kernel prints its whole log, from its first lines on, through `earlycon`.
+For bringing up a board, build `card-debug` instead. It is the same system with `card.debug` on: U-Boot waits 2 s for a key that stops it at its prompt, and the kernel prints its whole log, from its first lines on, through `earlycon`.
 
 ```sh
 nix build .#mixosConfigurations.card-debug.config.system.build.sdImage
