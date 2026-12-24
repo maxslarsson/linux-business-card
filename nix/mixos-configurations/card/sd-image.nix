@@ -5,6 +5,9 @@ let
   ubootOffsetKiB = 8;
   # U-Boot's bootcmd loads fitImage.itb from this partition (mmc 0:1).
   bootStartMiB = 1;
+  # The whole image. A power of two, because QEMU takes no other size for an SD card.
+  imageMiB = 8;
+  bootSizeMiB = imageMiB - bootStartMiB;
 in
 {
   system.build.uboot = pkgs.v3s.uboot.override { inherit (config.card) debug; };
@@ -23,14 +26,11 @@ in
       }
       ''
         fit=${config.system.build.fitImage}/fitImage.itb
-        # The FIT rounded up to MiB, plus 1 MiB for the FAT tables and root directory.
-        bootSizeMiB=$(( ($(stat -c %s $fit) + 1048575) / 1048576 + 1 ))
-
-        truncate -s $(( ${toString bootStartMiB} + bootSizeMiB ))M sd.img
+        truncate -s ${toString imageMiB}M sd.img
         sfdisk --no-reread --no-tell-kernel sd.img <<EOF
           label: dos
           label-id: 0x76337363
-          start=${toString bootStartMiB}M, size=''${bootSizeMiB}M, type=e, bootable
+          start=${toString bootStartMiB}M, type=e, bootable
         EOF
 
         ubootEnd=$(( ${toString ubootOffsetKiB} * 1024 + $(stat -c %s ${uboot}) ))
@@ -40,7 +40,7 @@ in
         fi
         dd if=${uboot} of=sd.img bs=1K seek=${toString ubootOffsetKiB} conv=notrunc status=none
 
-        truncate -s ''${bootSizeMiB}M boot.img
+        truncate -s ${toString bootSizeMiB}M boot.img
         # mkfs.vfat picks FAT12 or FAT16 by size; FAT16 refuses a partition this small.
         mkfs.vfat --invariant -n BOOT boot.img
         cp $fit .

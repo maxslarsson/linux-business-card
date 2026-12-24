@@ -2,21 +2,24 @@ inputs:
 let
   inherit (inputs.nixpkgs) lib;
 
-  # Boots a card SD image on QEMU's virt machine, with a Cortex-A7 and the V3s's 64M of RAM.
+  # Boots a card SD image in QEMU from its SPL on, as the V3s's boot ROM does.
   qemuFor =
     pkgs: name: config:
+    let
+      # Only what the card needs, which compiles much faster.
+      qemu = pkgs.qemu.override {
+        minimal = true;
+        hostCpuTargets = [ "arm-softmmu" ];
+      };
+    in
     pkgs.writeShellApplication {
       inherit name;
       text = ''
         # Serial console on stdio. Ctrl-A x quits.
-        exec ${pkgs.qemu}/bin/qemu-system-arm \
-          -M virt \
-          -cpu cortex-a7 \
-          -m 64M \
+        exec ${qemu}/bin/qemu-system-arm \
+          -M licheepi-zero \
           -nographic \
-          -bios ${config.system.build.uboot.override { machine = "virt"; }}/u-boot.bin \
-          -drive if=none,id=sd,format=raw,readonly=on,file=${config.system.build.sdImage}/sd.img \
-          -device virtio-blk-device,drive=sd \
+          -drive if=sd,snapshot=on,format=raw,file=${config.system.build.sdImage}/sd.img \
           "$@"
       '';
     };

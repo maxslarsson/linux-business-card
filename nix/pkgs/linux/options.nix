@@ -14,11 +14,6 @@ in
   # Every Allwinner kernel has the SRAM driver, which prints an error at boot without this.
   MFD_SYSCON = yes;
 
-  # QEMU's virt machine and its UART, for card-qemu.
-  ARCH_VIRT = yes;
-  SERIAL_AMBA_PL011 = yes;
-  SERIAL_AMBA_PL011_CONSOLE = yes;
-
   # The serial console. U-Boot's `quiet` replaces this command line unless card.debug is on.
   CMDLINE = freeform "earlycon";
   LOG_BUF_SHIFT = freeform "14";

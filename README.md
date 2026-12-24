@@ -29,12 +29,13 @@ nix run .#card-qemu
 nix run .#card-debug-qemu
 ```
 
-QEMU's `virt` machine boots the same SD image through U-Boot, `card-debug-qemu` the `card-debug` one, on a Cortex-A7 with 64 MB of RAM like the V3s. QEMU has no V3s, so its U-Boot hands the kernel QEMU's device tree instead of the Lichee Pi Zero's. It turns off the same features as the card's U-Boot. The serial console stays in your terminal. Press Ctrl-A and then x to quit.
+QEMU boots the same SD image, `card-debug-qemu` the `card-debug` one, from its SPL on. QEMU has no V3s, so `nix/qemu/licheepi-zero.c` adds a machine for the Lichee Pi Zero with what the boot uses: the CPU, 64 MB of RAM and its controller, the SD card, the serial port, and the timers and clocks. Everything else reads as 0. QEMU is built from source for this. The serial console stays in your terminal. Press Ctrl-A and then x to quit.
 
 ## Repository layout
 
 - `nix/mixos-configurations/default.nix` builds the `card` system, and `card-debug` from it with `card.debug` on.
 - `nix/mixos-configurations/card/` is the card's MixOS configuration. `default.nix` declares `card.debug`, `fit-image.nix` builds the FIT, and `sd-image.nix` builds U-Boot for `card.debug` and the SD image. `mixos-netlink-seq.patch` fixes MixOS's init on 32-bit ARM, where it panicked bringing up the loopback interface.
-- `nix/pkgs/linux/` is the kernel. `options.nix` lists the card's options on top of `tinyconfig`: only what the V3s needs to boot MixOS to a shell on its serial console, and the UART driver of QEMU's `virt` machine. The build fails if an option doesn't exist or doesn't take effect.
-- `nix/pkgs/uboot/` is mainline U-Boot for the Lichee Pi Zero, with a boot command that loads the FIT from the SD card. `options.nix` turns off the features that boot doesn't use, such as UEFI, standard boot and USB. With `machine = "virt"`, it builds the same U-Boot for QEMU's `virt` machine instead.
+- `nix/pkgs/linux/` is the kernel. `options.nix` lists the card's options on top of `tinyconfig`: only what the V3s needs to boot MixOS to a shell on its serial console. The build fails if an option doesn't exist or doesn't take effect.
+- `nix/pkgs/uboot/` is mainline U-Boot for the Lichee Pi Zero, with a boot command that loads the FIT from the SD card. `options.nix` turns off the features that boot doesn't use, such as UEFI, standard boot and USB.
+- `nix/overlays.nix` adds the packages in `nix/pkgs/` as `pkgs.v3s`, and the Lichee Pi Zero machine to `pkgs.qemu`.
 - `nix/packages.nix` defines `card-qemu` and `card-debug-qemu`.
