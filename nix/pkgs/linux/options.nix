@@ -11,6 +11,8 @@ in
   VFP = yes;
   # The V3s's clock controller takes its 32 kHz clock from the RTC driver.
   RTC_CLASS = yes;
+  # Every Allwinner kernel has the SRAM driver, which prints an error at boot without this.
+  MFD_SYSCON = yes;
 
   # QEMU's virt machine and its UART, for card-qemu.
   ARCH_VIRT = yes;
