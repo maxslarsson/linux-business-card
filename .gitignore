@@ -1,7 +1,3 @@
-# darwin linux-builder state
-nixos.qcow2
-keys/
-
 # nix and direnv
 result
 result-*
