@@ -60,6 +60,7 @@ in
           dtc
           ubootTools
         ];
+        allowedReferences = [ ];
       }
       ''
         mkdir $out

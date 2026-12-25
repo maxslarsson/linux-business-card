@@ -11,6 +11,7 @@ in
           mtools
           util-linux
         ];
+        allowedReferences = [ ];
       }
       ''
         mkdir $out
