@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   pkgs,
@@ -30,7 +29,6 @@
       ];
     };
 
-    system.build.uboot = pkgs.v3s.uboot.override { inherit (config.card) debug; };
     boot.kernelPackages = pkgs.linuxPackagesFor pkgs.v3s.linux;
 
     # The kernel leaves out the V3s's watchdog, which tops out at 16 s, under MixOS's 90 s boot timeout and its watchdog service's 30 s pings.

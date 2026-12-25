@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 let
-  uboot = "${config.system.build.uboot}/u-boot-sunxi-with-spl.bin";
+  uboot = pkgs.v3s.uboot.override { inherit (config.card) debug; };
   # The sunxi boot ROM reads the SPL at 8 KiB on SD.
   ubootOffsetKiB = 8;
   # U-Boot's bootcmd loads fitImage.itb from this partition (mmc 0:1).
@@ -31,12 +31,12 @@ in
           start=${toString bootStartMiB}M, type=e, bootable
         EOF
 
-        ubootEnd=$(( ${toString ubootOffsetKiB} * 1024 + $(stat -c %s ${uboot}) ))
+        ubootEnd=$(( ${toString ubootOffsetKiB} * 1024 + $(stat -c %s ${uboot}/u-boot-sunxi-with-spl.bin) ))
         if [ "$ubootEnd" -gt ${toString (bootStartMiB * 1024 * 1024)} ]; then
           echo "U-Boot ends at $ubootEnd, past the boot partition at ${toString bootStartMiB} MiB" >&2
           exit 1
         fi
-        dd if=${uboot} of=sd.img bs=1K seek=${toString ubootOffsetKiB} conv=notrunc status=none
+        dd if=${uboot}/u-boot-sunxi-with-spl.bin of=sd.img bs=1K seek=${toString ubootOffsetKiB} conv=notrunc status=none
 
         truncate -s ${toString bootSizeMiB}M boot.img
         # mkfs.vfat picks FAT12 or FAT16 by size; FAT16 refuses a partition this small.
