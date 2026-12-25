@@ -10,8 +10,6 @@ let
   bootSizeMiB = imageMiB - bootStartMiB;
 in
 {
-  system.build.uboot = pkgs.v3s.uboot.override { inherit (config.card) debug; };
-
   system.build.sdImage =
     pkgs.runCommand "sd-image"
       {
