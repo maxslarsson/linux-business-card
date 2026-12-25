@@ -9,7 +9,7 @@ _: {
       '';
     });
 
-    # Every nix/pkgs/<name>/package.nix becomes pkgs.v3s.<name>.
+    # Every nix/v3s/<name>/package.nix becomes pkgs.v3s.<name>.
     v3s = final.lib.recurseIntoAttrs (
       final.makeScopeWithSplicing' {
         otherSplices = final.generateSplicesForMkScope "v3s";
@@ -17,7 +17,7 @@ _: {
           self:
           final.lib.packagesFromDirectoryRecursive {
             inherit (self) callPackage;
-            directory = ./pkgs;
+            directory = ./v3s;
           };
       }
     );
