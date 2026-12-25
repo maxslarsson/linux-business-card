@@ -1,30 +1,27 @@
 { config, pkgs, ... }:
 let
   inherit (config.boot.kernelPackages) kernel;
-  # sunxi's kernel_addr_r with 64 MiB of DRAM. The zImage unpacks itself from here to the start of RAM.
-  kernelAddr = "0x41000000";
   its = pkgs.writeText "fitImage.its" ''
     /dts-v1/;
 
     / {
-      description = "FIT image with kernel, initrd and DTB";
+      description = "Linux for the card";
       #address-cells = <1>;
 
       images {
         kernel {
-          description = "kernel";
           data = /incbin/("${kernel}/zImage");
           type = "kernel";
-          load = <${kernelAddr}>;
-          entry = <${kernelAddr}>;
           arch = "arm";
           os = "linux";
           compression = "none";
+          /* sunxi's kernel_addr_r with 64 MiB of DRAM. The zImage unpacks itself from here to the start of RAM. */
+          load = <0x41000000>;
+          entry = <0x41000000>;
           hash { algo = "crc32"; };
         };
 
-        fdt-0 {
-          description = "dtb";
+        fdt {
           data = /incbin/("${kernel}/dtbs/sun8i-v3s-licheepi-zero.dtb");
           type = "flat_dt";
           arch = "arm";
@@ -33,7 +30,6 @@ let
         };
 
         initrd {
-          description = "initrd";
           data = /incbin/("${config.system.build.initrd}/initrd");
           type = "ramdisk";
           arch = "arm";
@@ -45,12 +41,11 @@ let
       };
 
       configurations {
-        default = "sun8i-v3s-licheepi-zero";
+        default = "card";
 
-        sun8i-v3s-licheepi-zero {
-          description = "sun8i-v3s-licheepi-zero";
+        card {
           kernel = "kernel";
-          fdt = "fdt-0";
+          fdt = "fdt";
           ramdisk = "initrd";
         };
       };
@@ -62,12 +57,9 @@ in
     pkgs.runCommand "fit-image"
       {
         nativeBuildInputs = with pkgs; [
-          ubootTools
           dtc
+          ubootTools
         ];
-        # The initrd embeds the store, so skip the reference scan.
-        __structuredAttrs = true;
-        unsafeDiscardReferences.out = true;
       }
       ''
         mkdir $out
