@@ -8,6 +8,7 @@
   imports = [
     ./fit-image.nix
     ./sd-image.nix
+    ./uboot.nix
   ];
 
   options.card.debug = lib.mkEnableOption "the debug build, for bringing up a board";

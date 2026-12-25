@@ -1,7 +1,4 @@
 { config, pkgs, ... }:
-let
-  uboot = pkgs.v3s.uboot.override { inherit (config.card) debug; };
-in
 {
   system.build.sdImage =
     pkgs.runCommand "sd-image"
@@ -26,7 +23,7 @@ in
         EOF
 
         # The boot ROM reads U-Boot at 8 KiB.
-        dd if=${uboot}/u-boot-sunxi-with-spl.bin of=sd.img bs=1K seek=8 conv=notrunc
+        dd if=${config.system.build.uboot}/u-boot-sunxi-with-spl.bin of=sd.img bs=1K seek=8 conv=notrunc
 
         # Sector 2048 is 1 MiB.
         mkfs.vfat --invariant --offset 2048 -n BOOT sd.img
