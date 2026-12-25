@@ -3,8 +3,6 @@ let
   inherit (config.boot.kernelPackages) kernel;
   # sunxi's kernel_addr_r with 64 MiB of DRAM. The zImage unpacks itself from here to the start of RAM.
   kernelAddr = "0x41000000";
-  # MixOS's xz cpio, which the kernel unpacks itself.
-  initrd = "${config.system.build.initrd}/initrd";
   its = pkgs.writeText "fitImage.its" ''
     /dts-v1/;
 
@@ -36,10 +34,11 @@ let
 
         initrd {
           description = "initrd";
-          data = /incbin/("${initrd}");
+          data = /incbin/("${config.system.build.initrd}/initrd");
           type = "ramdisk";
           arch = "arm";
           os = "linux";
+          /* MixOS's xz cpio, which the kernel unpacks itself. */
           compression = "none";
           hash { algo = "crc32"; };
         };
