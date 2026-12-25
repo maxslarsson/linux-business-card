@@ -1,7 +1,5 @@
 inputs:
 let
-  inherit (inputs.nixpkgs) lib;
-
   # Boots a card SD image in QEMU from its SPL on, as the V3s's boot ROM does.
   bootInQemu =
     pkgs: name: mixosConfiguration:
@@ -24,7 +22,7 @@ let
       '';
     };
 in
-lib.mapAttrs (_: pkgs: {
+inputs.nixpkgs.lib.mapAttrs (_: pkgs: {
   card-qemu = bootInQemu pkgs "card-qemu" inputs.self.mixosConfigurations.card;
   card-debug-qemu = bootInQemu pkgs "card-debug-qemu" inputs.self.mixosConfigurations.card-debug;
 }) inputs.self.legacyPackages
