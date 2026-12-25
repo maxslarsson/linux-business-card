@@ -25,18 +25,19 @@
         "pyproject-nix": "pyproject-nix"
       },
       "locked": {
-        "lastModified": 1797907402,
-        "narHash": "sha256-06Sq1+KSWaWcGFTQL1PjPWem6NKKvHvemSn8E7Cu0Xo=",
-        "ref": "refs/heads/main",
-        "rev": "a2580537e52f78a6951dfbf8d74116491bc50ee0",
+        "lastModified": 1798181876,
+        "narHash": "sha256-kI1STOPoBWk4IOWtUZvparTZhhrOM+NH55UKbDFtQzA=",
+        "ref": "netlink-seq-time32",
+        "rev": "44d5c805477ccaeeed3275f8f3dd30e8fa11a019",
         "shallow": true,
         "type": "git",
-        "url": "https://codeberg.org/jmbaur/mixos"
+        "url": "https://codeberg.org/maxslarsson/mixos"
       },
       "original": {
+        "ref": "netlink-seq-time32",
         "shallow": true,
         "type": "git",
-        "url": "https://codeberg.org/jmbaur/mixos"
+        "url": "https://codeberg.org/maxslarsson/mixos"
       }
     },
     "nixpkgs": {

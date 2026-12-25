@@ -36,6 +36,7 @@ in
 
   # MixOS and busybox.
   BINFMT_SCRIPT = yes;
+  # musl's sleep needs this on 32-bit ARM. Without it, every sleep returns at once and init spins.
   COMPAT_32BIT_TIME = yes;
   DEVTMPFS = yes;
   EPOLL = yes;
