@@ -61,7 +61,7 @@ in
   system.build.fitImage =
     pkgs.runCommand "fit-image"
       {
-        nativeBuildInputs = with pkgs.buildPackages; [
+        nativeBuildInputs = with pkgs; [
           ubootTools
           dtc
         ];

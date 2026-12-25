@@ -13,7 +13,7 @@ in
   system.build.sdImage =
     pkgs.runCommand "sd-image"
       {
-        nativeBuildInputs = with pkgs.buildPackages; [
+        nativeBuildInputs = with pkgs; [
           dosfstools
           mtools
           util-linux
