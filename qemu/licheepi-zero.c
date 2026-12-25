@@ -3,8 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * Models what the business card's boot uses. Everything else in the V3s reads as 0.
- * Addresses and interrupts are from Linux's sun8i-v3s.dtsi, and the DRAM controller's from U-Boot.
+ * Addresses are from Linux's sun8i-v3s.dtsi and U-Boot.
  */
 
 #include "qemu/osdep.h"
@@ -37,15 +36,10 @@
 #define V3S_GIC 0x01c80000
 #define V3S_NUM_SPI 128
 
-/* What the boot ROM loads from the SD card. The SPL and its stack fit in it. */
+/* What the boot ROM loads. */
 #define SPL_SIZE (32 * KiB)
 
-/*
- * DRAM controller, with the V3s's 64 MiB of DDR2 behind it: one rank of 2^13 rows, 2^2 banks and 2^11 byte pages.
- *
- * U-Boot's SPL finds the size by setting up a geometry that is too large and looking for addresses that wrap
- * around to the start of DRAM. The mirrors are those addresses.
- */
+/* U-Boot sizes the DRAM by checking which addresses wrap around. The mirrors are those addresses. */
 enum { ROW_BITS = 13, BANK_BITS = 2, PAGE_BITS = 11 };
 
 enum {
@@ -83,7 +77,7 @@ static void v3s_dram_write(void *opaque, hwaddr offset, uint64_t value,
 
     s->regs[offset / 4] = value;
 
-    if (offset == 0) { /* The geometry */
+    if (offset == 0) { /* Geometry */
         int bank_bits = extract32(value, 2, 1) + 2;
         int page_bits = extract32(value, 8, 4) + 3;
 
@@ -93,8 +87,8 @@ static void v3s_dram_write(void *opaque, hwaddr offset, uint64_t value,
                             1ULL << (BANK_BITS + page_bits));
         v3s_dram_set_mirror(&s->mirrors[2], page_bits > PAGE_BITS,
                             1ULL << PAGE_BITS);
-    } else if (offset == CTL_PIR) { /* Initialize and train */
-        /* Training the second rank fails, since there is none. */
+    } else if (offset == CTL_PIR) {
+        /* There is no second rank to train. */
         bool failed = extract32(s->regs[CTL_DTCR / 4], 25, 1);
 
         s->regs[CTL_PGSR0 / 4] = 1 | failed << 22;
@@ -121,7 +115,7 @@ static void v3s_dram_init(MemoryRegion *ram)
     memory_region_init_io(&s->io, NULL, &v3s_dram_ops, s, "v3s-dram", 0x2000);
     memory_region_add_subregion(mem, 0x01c62000, &s->io);
     memory_region_add_subregion(mem, V3S_DRAM, ram);
-    /* Addresses past the end wrap around too. The SPL's stack relies on it. */
+    /* The SPL's stack relies on addresses wrapping around. */
     for (hwaddr offset = ram_size; offset < 2 * GiB; offset += ram_size) {
         MemoryRegion *wrap = g_new(MemoryRegion, 1);
 
@@ -150,11 +144,11 @@ static void licheepi_zero_init(MachineState *machine)
         exit(1);
     }
 
-    /* The lowest priority, so only what nothing below models. */
+    /* Everything not modelled reads as 0. */
     create_unimplemented_device("v3s", 0x01000000, 16 * MiB);
 
     cpu = DEVICE(object_new(machine->cpu_type));
-    /* U-Boot asks the CPU where the interrupt controller is. */
+    /* U-Boot reads the GIC's address from the CPU. */
     qdev_prop_set_uint64(cpu, "reset-cbar", V3S_GIC);
     qdev_realize_and_unref(cpu, NULL, &error_fatal);
 
@@ -205,7 +199,7 @@ static void licheepi_zero_init(MachineState *machine)
         qdev_realize_and_unref(card, qdev_get_child_bus(dev, "sd-bus"),
                                &error_fatal);
 
-        /* The boot ROM loads the SPL from 8 KiB into the card and runs it. */
+        /* The boot ROM loads the SPL from 8 KiB. */
         if (blk_pread(blk, 8 * KiB, SPL_SIZE, spl, 0) < 0) {
             error_report("Could not read the SPL from the SD card");
             exit(1);

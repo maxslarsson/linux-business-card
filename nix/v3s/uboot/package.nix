@@ -9,14 +9,14 @@ let
   debugOptions =
     if debug then
       {
-        # Wait 2 s for a key that stops U-Boot at its prompt.
+        # Wait 2 s for a key.
         BOOTDELAY = freeform "2";
       }
     else
       {
-        # Boot at once without reading the console, so noise on an unconnected RX pin can't stop it.
+        # Boot at once and ignore the console, since noise on RX could stop it.
         BOOTDELAY = freeform "-2";
-        # Tell the kernel to be quiet. At 115200 baud, the CPU waits for every byte it prints.
+        # Printing slows the boot.
         USE_BOOTARGS = yes;
         BOOTARGS = freeform ''"quiet"'';
       };
@@ -25,12 +25,11 @@ let
     import ./options.nix lib
     // debugOptions
     // {
-      # 0x41c00000 is sunxi's ramdisk_addr_r with 64 MiB of DRAM.
+      # 0x41c00000 is sunxi's ramdisk_addr_r.
       BOOTCOMMAND = freeform ''"load mmc 0:1 0x41c00000 fitImage.itb && bootm 0x41c00000"'';
     };
 in
 buildUBoot {
-  # The Lichee Pi Zero, U-Boot's V3s reference board.
   defconfig = "LicheePi_Zero_defconfig";
   filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
   extraConfig = lib.concatMapAttrsStringSep "\n" (

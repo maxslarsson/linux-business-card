@@ -17,7 +17,6 @@
       localSystem = "aarch64-linux";
       crossSystem = {
         config = "armv7l-unknown-linux-musleabihf";
-        # The V3s's one Cortex-A7, with NEON and VFPv4.
         gcc = {
           cpu = "cortex-a7";
           fpu = "neon-vfpv4";
@@ -31,12 +30,10 @@
 
     boot.kernelPackages = pkgs.linuxPackagesFor pkgs.v3s.linux;
 
-    # The kernel leaves out the V3s's watchdog, which tops out at 16 s, under MixOS's 90 s boot timeout and its watchdog service's 30 s pings.
-    # Left on with no device, MixOS only warns at boot and its service polls for /dev/watchdog forever.
+    # The V3s's watchdog can't wait longer than 16 s, and MixOS wants 90 s.
     boot.watchdog.enable = false;
 
-    # The kernel has no networking, so mdev and syslogd can't open their sockets and runsv would restart them every second.
-    # klogd only waits for syslogd's socket.
+    # These need sockets, which the kernel leaves out.
     services.mdev.enable = false;
     services.syslogd.enable = false;
     services.klogd.enable = false;
@@ -44,7 +41,7 @@
     init.shell = {
       tty = "console";
       action = "askfirst";
-      # Reopens /dev/console's real tty so the shell gets job control.
+      # cttyhack gives the shell job control.
       process = "/bin/cttyhack /bin/sh";
     };
   };

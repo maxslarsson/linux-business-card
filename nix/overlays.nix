@@ -1,6 +1,6 @@
 _: {
   default = final: prev: {
-    # QEMU has no V3s, so this adds a machine for the Lichee Pi Zero.
+    # QEMU has no V3s machine.
     qemu = prev.qemu.overrideAttrs (old: {
       postPatch = old.postPatch or "" + ''
         cp ${../qemu/licheepi-zero.c} hw/arm/licheepi-zero.c
@@ -9,7 +9,7 @@ _: {
       '';
     });
 
-    # Every nix/v3s/<name>/package.nix becomes pkgs.v3s.<name>.
+    # nix/v3s/<name>/package.nix becomes pkgs.v3s.<name>.
     v3s = final.lib.recurseIntoAttrs (
       final.makeScopeWithSplicing' {
         otherSplices = final.generateSplicesForMkScope "v3s";

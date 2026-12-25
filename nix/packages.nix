@@ -1,10 +1,9 @@
 inputs:
 let
-  # Boots a card SD image in QEMU from its SPL on, as the V3s's boot ROM does.
   bootInQemu =
     pkgs: name: mixosConfiguration:
     let
-      # Only what the card needs, which compiles much faster.
+      # Compiles much faster.
       qemu = pkgs.qemu.override {
         minimal = true;
         hostCpuTargets = [ "arm-softmmu" ];
@@ -13,7 +12,7 @@ let
     pkgs.writeShellApplication {
       inherit name;
       text = ''
-        # Serial console on stdio. Ctrl-A x quits.
+        # Ctrl-A x quits.
         exec ${qemu}/bin/qemu-system-arm \
           -M licheepi-zero \
           -nographic \

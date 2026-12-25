@@ -15,7 +15,7 @@ let
           arch = "arm";
           os = "linux";
           compression = "none";
-          /* sunxi's kernel_addr_r with 64 MiB of DRAM. The zImage unpacks itself from here to the start of RAM. */
+          /* The zImage unpacks itself from here to the start of RAM. */
           load = <0x41000000>;
           entry = <0x41000000>;
           hash { algo = "crc32"; };
@@ -34,7 +34,7 @@ let
           type = "ramdisk";
           arch = "arm";
           os = "linux";
-          /* MixOS's xz cpio, which the kernel unpacks itself. */
+          /* The kernel unpacks the xz itself. */
           compression = "none";
           hash { algo = "crc32"; };
         };

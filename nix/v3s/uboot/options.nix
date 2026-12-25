@@ -1,7 +1,7 @@
-# Features the card's boot doesn't use. It only reads one FIT from a FAT partition on the SD card and boots it.
+# Features the card doesn't use.
 lib:
 lib.genAttrs [
-  # Other ways to find something to boot, and other systems' boot formats.
+  # Other ways to boot.
   "BOOTSTD"
   "CMD_SYSBOOT"
   "DISTRO_DEFAULTS"
@@ -18,22 +18,22 @@ lib.genAttrs [
   "EFI_PARTITION"
   "ISO_PARTITION"
 
-  # Writing to the SD card, including saving the environment there.
+  # Writing to the SD card.
   "ENV_IS_IN_FAT"
   "FAT_WRITE"
   "MMC_HW_PARTITIONING"
   "MMC_WRITE"
 
-  # Hardware the board doesn't use.
+  # Hardware.
   "I2C"
   "USB"
 
-  # FIT features: compression, SHA-256 (the hashes are CRC32), and device tree overlays.
+  # FIT features.
   "GZIP"
   "OF_LIBFDT_OVERLAY"
   "SHA256"
 
-  # Commands nothing runs, and the regular expressions they use.
+  # Commands.
   "CMD_BIND"
   "CMD_BLOCK_CACHE"
   "CMD_CYCLIC"

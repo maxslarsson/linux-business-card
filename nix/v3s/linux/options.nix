@@ -1,20 +1,20 @@
-# What the V3s needs on top of tinyconfig to boot MixOS to a shell on its serial console.
+# What the card needs on top of tinyconfig.
 lib:
 let
   inherit (lib.kernel) freeform no yes;
 in
 {
-  # The V3s, an Allwinner sun8i chip with a Cortex-A7. tinyconfig is for a Cortex-M, which has no MMU.
+  # The V3s. tinyconfig is for a chip without an MMU.
   ARCH_SUNXI = yes;
   MMU = yes;
   NEON = yes;
   VFP = yes;
-  # The V3s's clock controller takes its 32 kHz clock from the RTC driver.
+  # The clock controller needs the RTC driver.
   RTC_CLASS = yes;
-  # Every Allwinner kernel has the SRAM driver, which prints an error at boot without this.
+  # Without this, the SRAM driver prints an error at boot.
   MFD_SYSCON = yes;
 
-  # The serial console. U-Boot's `quiet` replaces this command line unless card.debug is on.
+  # The serial console. U-Boot replaces CMDLINE with `quiet` unless card.debug is on.
   CMDLINE = freeform "earlycon";
   LOG_BUF_SHIFT = freeform "14";
   PRINTK = yes;
@@ -23,20 +23,20 @@ in
   SERIAL_8250_DW = yes;
   TTY = yes;
 
-  # gzip unpacks the kernel much faster than tinyconfig's xz.
+  # Unpacks much faster than xz.
   KERNEL_GZIP = yes;
 
-  # The initrd, and the erofs image in it that holds the store. erofs needs the block layer, even with no disks.
+  # The initrd and the erofs image in it, which needs BLOCK.
   BLK_DEV_INITRD = yes;
   BLOCK = yes;
   EROFS_FS = yes;
   MISC_FILESYSTEMS = yes;
-  # Only here so that the partition tables can be turned off below.
+  # Lets us turn off the partition tables below.
   PARTITION_ADVANCED = yes;
 
   # MixOS and busybox.
   BINFMT_SCRIPT = yes;
-  # musl's sleep needs this on 32-bit ARM. Without it, every sleep returns at once and init spins.
+  # Without this, musl's sleep returns at once on 32-bit ARM.
   COMPAT_32BIT_TIME = yes;
   DEVTMPFS = yes;
   EPOLL = yes;
@@ -50,9 +50,9 @@ in
   TMPFS = yes;
   TMPFS_XATTR = yes;
 }
-# The options above turn these on by default, and the card uses none of them.
+# On by default, but unused.
 // lib.genAttrs [
-  # Other Allwinner chips, and their clocks and pins.
+  # Other Allwinner chips.
   "MACH_SUN4I"
   "MACH_SUN5I"
   "MACH_SUN6I"
@@ -79,11 +79,11 @@ in
   "PINCTRL_SUN8I_H3"
   "PINCTRL_SUN8I_H3_R"
 
-  # Hardware the V3s doesn't have: a separate L2 cache controller, and the bus to Allwinner's power management chips.
+  # Hardware the V3s doesn't have.
   "CACHE_L2X0"
   "SUNXI_RSB"
 
-  # The RTC as a clock, and GPIOs from userspace.
+  # RTC and GPIO interfaces.
   "RTC_HCTOSYS"
   "RTC_SYSTOHC"
   "RTC_INTF_DEV"
@@ -92,14 +92,14 @@ in
   "RTC_NVMEM"
   "GPIO_CDEV"
 
-  # Terminal features the serial console doesn't need, and UART variants that take time to probe for at boot.
+  # Terminal features, and slow UART probing.
   "LDISC_AUTOLOAD"
   "LEGACY_PTYS"
   "SERIAL_8250_16550A_VARIANTS"
   "UNIX98_PTYS"
   "VT"
 
-  # Initrd formats other than MixOS's xz, and xz's filters for machine code.
+  # Other initrd formats and xz filters.
   "RD_BZIP2"
   "RD_GZIP"
   "RD_LZ4"
@@ -122,7 +122,7 @@ in
   "MQ_IOSCHED_KYBER"
   "MSDOS_PARTITION"
 
-  # Memory and filesystem features.
+  # Memory and filesystems.
   "COMPACTION"
   "EROFS_FS_XATTR"
   "PROC_PAGE_MONITOR"
