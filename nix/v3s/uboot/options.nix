@@ -18,8 +18,9 @@ lib.genAttrs [
   "EFI_PARTITION"
   "ISO_PARTITION"
 
-  # Writing to the SD card.
+  # Saving settings, and writing to the SD card.
   "ENV_IS_IN_FAT"
+  "ENV_IS_IN_SPI_FLASH"
   "FAT_WRITE"
   "MMC_HW_PARTITIONING"
   "MMC_WRITE"
