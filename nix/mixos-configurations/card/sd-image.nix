@@ -24,6 +24,8 @@ in
       }
       ''
         fit=${config.system.build.fitImage}/fitImage.itb
+        ubootBin=${uboot}/u-boot-sunxi-with-spl.bin
+
         truncate -s ${toString imageMiB}M sd.img
         sfdisk --no-reread --no-tell-kernel sd.img <<EOF
           label: dos
@@ -31,12 +33,12 @@ in
           start=${toString bootStartMiB}M, type=e, bootable
         EOF
 
-        ubootEnd=$(( ${toString ubootOffsetKiB} * 1024 + $(stat -c %s ${uboot}/u-boot-sunxi-with-spl.bin) ))
+        ubootEnd=$(( ${toString ubootOffsetKiB} * 1024 + $(stat -c %s $ubootBin) ))
         if [ "$ubootEnd" -gt ${toString (bootStartMiB * 1024 * 1024)} ]; then
           echo "U-Boot ends at $ubootEnd, past the boot partition at ${toString bootStartMiB} MiB" >&2
           exit 1
         fi
-        dd if=${uboot}/u-boot-sunxi-with-spl.bin of=sd.img bs=1K seek=${toString ubootOffsetKiB} conv=notrunc status=none
+        dd if=$ubootBin of=sd.img bs=1K seek=${toString ubootOffsetKiB} conv=notrunc status=none
 
         truncate -s ${toString bootSizeMiB}M boot.img
         # mkfs.vfat picks FAT12 or FAT16 by size; FAT16 refuses a partition this small.
