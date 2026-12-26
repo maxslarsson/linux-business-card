@@ -9,7 +9,7 @@
     ./fit-image.nix
     ./sd-image.nix
     ./spi-flash-image.nix
-    ./uboot.nix
+    ./uboot
   ];
 
   options.card.debug = lib.mkEnableOption "the debug build, for bringing up a board";
@@ -30,7 +30,7 @@
       ];
     };
 
-    boot.kernelPackages = pkgs.linuxPackagesFor pkgs.v3s.linux;
+    boot.kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ./linux/package.nix { });
 
     services.watchdog.run = pkgs.writeScript "watchdog-run" ''
       #!/bin/sh
