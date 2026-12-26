@@ -73,7 +73,7 @@ let
     BOOTARGS = freeform ''"quiet"'';
 
     # SPI flash.
-    DEVICE_TREE_INCLUDES = freeform ''"${./spi-flash.dtsi}"'';
+    DEVICE_TREE_INCLUDES = freeform ''"${../spi-flash.dtsi}"'';
     DM_SPI_FLASH = yes;
     MTD = yes;
     SPI = yes;

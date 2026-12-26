@@ -23,6 +23,14 @@ in
   SERIAL_8250_DW = yes;
   TTY = yes;
 
+  # SPI flash.
+  DMADEVICES = yes;
+  DMA_SUN6I = yes;
+  MTD = yes;
+  MTD_SPI_NOR = yes;
+  SPI = yes;
+  SPI_SUN6I = yes;
+
   # Unpacks much faster than xz.
   KERNEL_GZIP = yes;
 
