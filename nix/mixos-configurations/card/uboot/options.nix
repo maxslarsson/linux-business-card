@@ -47,13 +47,19 @@ let
     # Hardware.
     "I2C"
     "MMC"
+    "SYSRESET"
     "USB"
+    "WDT"
 
     # FIT features.
     "FIT_PRINT"
     "GZIP"
     "OF_LIBFDT_OVERLAY"
     "SHA256"
+
+    # Startup messages.
+    "DISPLAY_BOARDINFO"
+    "DISPLAY_CPUINFO"
 
     # Commands.
     "CMD_BIND"
@@ -79,6 +85,8 @@ let
     # Printing slows the boot.
     USE_BOOTARGS = yes;
     BOOTARGS = freeform ''"quiet"'';
+    SPL_SILENT_CONSOLE = yes;
+    SYS_CONSOLE_INFO_QUIET = yes;
 
     # SPI flash.
     DEVICE_TREE_INCLUDES = freeform ''"${./spi-flash.dtsi}"'';
