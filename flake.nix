@@ -2,11 +2,8 @@
   description = "A MixOS image for a Linux business card built on the Allwinner V3s";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    mixos = {
-      url = "git+https://codeberg.org/maxslarsson/mixos?ref=netlink-seq-time32&shallow=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    mixos.url = "git+https://codeberg.org/maxslarsson/mixos?ref=netlink-seq-time32&shallow=1";
+    nixpkgs.follows = "mixos/nixpkgs";
   };
 
   outputs = inputs: {
