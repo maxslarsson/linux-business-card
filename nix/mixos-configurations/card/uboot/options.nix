@@ -66,8 +66,8 @@ let
 
   enabled = {
     BOOTCOMMAND = freeform ''"${lib.concatStringsSep "; " bootOrder}"'';
-    # Boot at once and ignore the console, since noise on RX could stop it.
-    BOOTDELAY = freeform "-2";
+    # Boot at once, unless a key is held.
+    BOOTDELAY = freeform "0";
     # Printing slows the boot.
     USE_BOOTARGS = yes;
     BOOTARGS = freeform ''"quiet"'';
