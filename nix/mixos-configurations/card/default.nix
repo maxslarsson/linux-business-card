@@ -20,7 +20,10 @@
         fpu = "neon-vfpv4";
       };
     };
-    overlays = [ inputs.mixos.overlays.default ];
+    overlays = [
+      inputs.mixos.overlays.default
+      inputs.self.overlays.card
+    ];
   };
 
   # The longest the V3s's watchdog can wait.

@@ -11,7 +11,7 @@ inputs.nixpkgs.lib.genAttrs
       inherit system;
       overlays = [
         inputs.mixos.overlays.default
-        inputs.self.overlays.default
+        inputs.self.overlays.qemu
       ];
     }
   )
