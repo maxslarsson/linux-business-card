@@ -3,39 +3,50 @@ let
   inherit (inputs.nixpkgs) lib;
   inherit (inputs.self.mixosConfigurations) card card-debug;
 
-  sdCard = { config, ... }: "if=sd,file=${config.system.build.sdImage}/sd.img";
-  spiFlash = { config, ... }: "if=mtd,file=${config.system.build.spiFlashImage}/flash.img";
-  uboot = { config, ... }: "${config.system.build.uboot}/u-boot-sunxi-with-spl.bin";
-  fit = { config, ... }: "${config.system.build.fitImage}/fitImage.itb";
+  sdCardDrive = { config, ... }: "if=sd,file=${config.system.build.sdImage}/sd.img";
+  ubootFile = { config, ... }: "${config.system.build.uboot}/u-boot-sunxi-with-spl.bin";
+  fitImageFile = { config, ... }: "${config.system.build.fitImage}/fitImage.itb";
+
+  spiFlashDrive =
+    pkgs: mixosConfiguration:
+    let
+      flashImage = pkgs.runCommand "flash.img" { } ''
+        # Erased flash is all ones.
+        head -c 8M /dev/zero | tr '\0' '\377' > $out
+        dd if=${ubootFile mixosConfiguration} of=$out conv=notrunc
+        dd if=${fitImageFile mixosConfiguration} of=$out bs=512K seek=1 conv=notrunc
+      '';
+    in
+    "if=mtd,file=${flashImage}";
 
   # What each one boots from.
-  drives = {
-    card-qemu = sdCard card;
-    card-spi-flash-qemu = spiFlash card;
-    card-debug-qemu = sdCard card-debug;
-    card-debug-spi-flash-qemu = spiFlash card-debug;
+  qemuDrives = pkgs: {
+    card-qemu = sdCardDrive card;
+    card-spi-flash-qemu = spiFlashDrive pkgs card;
+    card-debug-qemu = sdCardDrive card-debug;
+    card-debug-spi-flash-qemu = spiFlashDrive pkgs card-debug;
   };
 
-  writeRam = mixosConfiguration: ''
+  writeRamScript = mixosConfiguration: ''
     sunxi-fel -p \
-      uboot ${uboot mixosConfiguration} \
-      write 0x41c00000 ${fit mixosConfiguration}
+      uboot ${ubootFile mixosConfiguration} \
+      write 0x41c00000 ${fitImageFile mixosConfiguration}
   '';
-  writeSpiFlash = mixosConfiguration: ''
+  writeSpiFlashScript = mixosConfiguration: ''
     sunxi-fel -p \
-      spiflash-write 0 ${uboot mixosConfiguration} \
-      spiflash-write 0x80000 ${fit mixosConfiguration}
+      spiflash-write 0 ${ubootFile mixosConfiguration} \
+      spiflash-write 0x80000 ${fitImageFile mixosConfiguration}
   '';
 
   # These need the card in FEL mode.
-  writes = {
-    card-write-ram = writeRam card;
-    card-write-spi-flash = writeSpiFlash card;
-    card-debug-write-ram = writeRam card-debug;
-    card-debug-write-spi-flash = writeSpiFlash card-debug;
+  felScripts = {
+    card-write-ram = writeRamScript card;
+    card-write-spi-flash = writeSpiFlashScript card;
+    card-debug-write-ram = writeRamScript card-debug;
+    card-debug-write-spi-flash = writeSpiFlashScript card-debug;
   };
 
-  bootInQemu =
+  mkQemuPackage =
     pkgs: name: drive:
     let
       # Compiles much faster.
@@ -56,7 +67,7 @@ let
       '';
     };
 
-  writeOverFel =
+  mkFelPackage =
     pkgs: name: text:
     pkgs.writeShellApplication {
       inherit name text;
@@ -64,5 +75,6 @@ let
     };
 in
 lib.mapAttrs (
-  _: pkgs: lib.mapAttrs (bootInQemu pkgs) drives // lib.mapAttrs (writeOverFel pkgs) writes
+  _: pkgs:
+  lib.mapAttrs (mkQemuPackage pkgs) (qemuDrives pkgs) // lib.mapAttrs (mkFelPackage pkgs) felScripts
 ) inputs.self.legacyPackages
