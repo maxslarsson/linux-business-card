@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -27,9 +28,11 @@
       overlays = [ inputs.mixos.overlays.default ];
     };
 
+    # The longest the V3s's watchdog can wait.
+    boot.watchdog.timeout = 16;
     services.watchdog.run = pkgs.writeScript "watchdog-run" ''
       #!/bin/sh
-      exec /bin/watchdog -F -T 16 -t 5 /dev/watchdog
+      exec /bin/watchdog -F -T ${toString config.boot.watchdog.timeout} -t 5 /dev/watchdog
     '';
 
     # These need sockets, which the kernel leaves out.
