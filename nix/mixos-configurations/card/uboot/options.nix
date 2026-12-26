@@ -7,8 +7,6 @@ let
   # Where to find the FIT: in RAM after a FEL boot, or in SPI flash.
   bootOrder = [
     "test -n $fel_booted && setenv bootargs earlycon && bootm ${fitAddr}"
-    # Printing slows the boot.
-    "setenv silent 1"
     # Flash has no file sizes, so read the FIT's header to get its size.
     (lib.concatStringsSep " && " [
       "sf probe"
@@ -18,8 +16,6 @@ let
       "sf read ${fitAddr} 0x80000 $fitsize"
       "bootm ${fitAddr}"
     ])
-    # Show the prompt if that failed.
-    "setenv silent"
   ];
 
   # Features the card doesn't use.
@@ -54,6 +50,7 @@ let
     "USB"
 
     # FIT features.
+    "FIT_PRINT"
     "GZIP"
     "OF_LIBFDT_OVERLAY"
     "SHA256"
@@ -82,9 +79,6 @@ let
     # Printing slows the boot.
     USE_BOOTARGS = yes;
     BOOTARGS = freeform ''"quiet"'';
-    SILENT_CONSOLE = yes;
-    # Don't silence Linux too.
-    SILENT_U_BOOT_ONLY = yes;
 
     # SPI flash.
     DEVICE_TREE_INCLUDES = freeform ''"${./spi-flash.dtsi}"'';
