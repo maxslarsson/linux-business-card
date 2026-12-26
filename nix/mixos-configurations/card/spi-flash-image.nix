@@ -1,6 +1,5 @@
 { config, pkgs, ... }:
 {
-  # What the write-spi-flash apps write, for QEMU.
   system.build.spiFlashImage = pkgs.runCommand "spi-flash-image" { allowedReferences = [ ]; } ''
     mkdir $out
     cd $out

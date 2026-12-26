@@ -32,8 +32,10 @@
 
     boot.kernelPackages = pkgs.linuxPackagesFor pkgs.v3s.linux;
 
-    # The V3s's watchdog can't wait longer than 16 s, and MixOS wants 90 s.
-    boot.watchdog.enable = false;
+    services.watchdog.run = pkgs.writeScript "watchdog-run" ''
+      #!/bin/sh
+      exec /bin/watchdog -F -T 16 -t 5 /dev/watchdog
+    '';
 
     # These need sockets, which the kernel leaves out.
     services.mdev.enable = false;
