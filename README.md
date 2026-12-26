@@ -21,7 +21,7 @@ nix run .#card-write-spi-flash
 
 Booting from RAM always prints the kernel log. Booting from SPI flash doesn't, but `dmesg` shows it once you have a shell.
 
-If the card doesn't get that far, stop U-Boot and turn the log on. Hold Ctrl-C on the serial console while the card starts, until you see U-Boot's `=>` prompt. Then run:
+If the card doesn't get that far, stop U-Boot and turn the log on. Hold a key on the serial console while the card starts. U-Boot only checks for one briefly, so it can take a few tries to get its `=>` prompt. Then run:
 
 ```
 setenv bootargs earlycon
