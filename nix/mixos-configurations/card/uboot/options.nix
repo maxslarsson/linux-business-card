@@ -8,7 +8,15 @@ let
   bootOrder = [
     "test -n $fel_booted && bootm ${fitAddr}"
     "load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
-    "sf probe && sf read ${fitAddr} 0x80000 0x400000 && bootm ${fitAddr}"
+    # Flash has no file sizes, so read the FIT's header to get its size.
+    (lib.concatStringsSep " && " [
+      "sf probe"
+      "sf read ${fitAddr} 0x80000 0x40"
+      "fdt addr ${fitAddr}"
+      "fdt header get fitsize totalsize"
+      "sf read ${fitAddr} 0x80000 $fitsize"
+      "bootm ${fitAddr}"
+    ])
   ];
 
   # Features the card doesn't use.
