@@ -18,7 +18,7 @@ let
     ignoreConfigErrors = false;
   };
 in
-(linuxManualConfig {
+linuxManualConfig {
   inherit (tinyLinux)
     version
     src
@@ -26,9 +26,4 @@ in
     kernelPatches
     configfile
     ;
-}).overrideAttrs
-  (old: {
-    postPatch = old.postPatch or "" + ''
-      echo '#include "${../spi-flash.dtsi}"' >> arch/arm/boot/dts/allwinner/sun8i-v3s-licheepi-zero.dts
-    '';
-  })
+}

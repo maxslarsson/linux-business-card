@@ -31,6 +31,12 @@
     };
 
     boot.kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ./linux/package.nix { });
+    boot.kernelPatches = [
+      {
+        name = "spi-flash";
+        patch = ./linux/spi-flash.patch;
+      }
+    ];
 
     services.watchdog.run = pkgs.writeScript "watchdog-run" ''
       #!/bin/sh
