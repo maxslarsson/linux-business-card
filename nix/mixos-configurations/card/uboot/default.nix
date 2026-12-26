@@ -12,8 +12,7 @@ let
     "then setenv bootargs earlycon;"
     "else sf probe && sf read ${fitImage.ramAddress} ${fitImage.flashOffset} @fitSize@;"
     "fi &&"
-    # Naming each part prints less than using the FIT's configuration.
-    "bootm ${fitImage.ramAddress}:kernel :initrd :fdt"
+    "bootm ${fitImage.ramAddress}"
   ];
   options = import ./options.nix lib // {
     BOOTCOMMAND = lib.kernel.freeform ''"${bootCommand}"'';
