@@ -3,7 +3,7 @@ let
   inherit (lib.kernel) freeform no yes;
 
   # Features the card doesn't use.
-  disabled = lib.genAttrs [
+  unused = lib.genAttrs [
     # Other ways to boot.
     "BOOTSTD"
     "CMD_SYSBOOT"
@@ -31,19 +31,12 @@ let
     # Hardware.
     "I2C"
     "MMC"
-    "SYSRESET"
     "USB"
-    "WDT"
 
     # FIT features.
-    "FIT_PRINT"
     "GZIP"
     "OF_LIBFDT_OVERLAY"
     "SHA256"
-
-    # Startup messages.
-    "DISPLAY_BOARDINFO"
-    "DISPLAY_CPUINFO"
 
     # Commands.
     "CMD_BIND"
@@ -62,23 +55,28 @@ let
     "CMD_XIMG"
     "REGEX"
   ] (_: no);
-
-  enabled = {
-    # Boot at once, unless a key is held.
-    BOOTDELAY = freeform "0";
-    # Printing slows the boot.
-    USE_BOOTARGS = yes;
-    BOOTARGS = freeform ''"quiet"'';
-    SPL_SILENT_CONSOLE = yes;
-    SYS_CONSOLE_INFO_QUIET = yes;
-
-    # SPI flash.
-    DEVICE_TREE_INCLUDES = freeform ''"${./spi-flash.dtsi}"'';
-    DM_SPI_FLASH = yes;
-    MTD = yes;
-    SPI = yes;
-    SPI_FLASH_WINBOND = yes;
-    SPL_SPI_SUNXI = yes;
-  };
 in
-disabled // enabled
+unused
+// {
+  # Boot at once, unless a key is held.
+  BOOTDELAY = freeform "0";
+  # Printing slows the boot.
+  USE_BOOTARGS = yes;
+  BOOTARGS = freeform ''"quiet"'';
+  DISPLAY_BOARDINFO = no;
+  DISPLAY_CPUINFO = no;
+  FIT_PRINT = no;
+  SPL_SILENT_CONSOLE = yes;
+  SYS_CONSOLE_INFO_QUIET = yes;
+  # U-Boot only prints that it isn't starting the watchdog. SYSRESET needs WDT,
+  # but `reset` works without them.
+  SYSRESET = no;
+  WDT = no;
+
+  # SPI flash.
+  DEVICE_TREE_INCLUDES = freeform ''"${./spi-flash.dtsi}"'';
+  MTD = yes;
+  SPI = yes;
+  SPI_FLASH_WINBOND = yes;
+  SPL_SPI_SUNXI = yes;
+}
