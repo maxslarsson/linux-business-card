@@ -2,17 +2,6 @@ lib:
 let
   inherit (lib.kernel) freeform no yes;
 
-  # sunxi's ramdisk_addr_r.
-  fitAddr = "0x41c00000";
-  # Naming each part skips the lookup of the FIT's configuration.
-  bootm = "bootm ${fitAddr}:kernel :initrd :fdt";
-  # Where to find the FIT: in RAM after a FEL boot, or in SPI flash.
-  bootOrder = [
-    "test -n $fel_booted && setenv bootargs earlycon && ${bootm}"
-    # default.nix fills in fitSize.
-    "sf probe && sf read ${fitAddr} 0x80000 @fitSize@ && ${bootm}"
-  ];
-
   # Features the card doesn't use.
   disabled = lib.genAttrs [
     # Other ways to boot.
@@ -75,7 +64,6 @@ let
   ] (_: no);
 
   enabled = {
-    BOOTCOMMAND = freeform ''"${lib.concatStringsSep "; " bootOrder}"'';
     # Boot at once, unless a key is held.
     BOOTDELAY = freeform "0";
     # Printing slows the boot.
