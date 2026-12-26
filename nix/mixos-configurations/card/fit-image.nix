@@ -61,6 +61,12 @@ in
           ubootTools
         ];
         allowedReferences = [ ];
+        passthru = {
+          # sunxi's ramdisk_addr_r.
+          ramAddress = "0x41c00000";
+          # U-Boot gets the first 512 KiB.
+          flashOffset = "0x80000";
+        };
       }
       ''
         mkdir $out

@@ -14,7 +14,7 @@ inputs.nixpkgs.lib.mapAttrs (
       # Erased flash is all ones.
       head -c 8M /dev/zero | tr '\0' '\377' > $out
       dd if=${uboot}/u-boot-sunxi-with-spl.bin of=$out conv=notrunc
-      dd if=${fitImage}/fitImage.itb of=$out bs=512K seek=1 conv=notrunc
+      dd if=${fitImage}/fitImage.itb of=$out seek=$((${fitImage.flashOffset}))B conv=notrunc
     '';
   in
   {
@@ -38,7 +38,7 @@ inputs.nixpkgs.lib.mapAttrs (
       text = ''
         sunxi-fel -p \
           uboot ${uboot}/u-boot-sunxi-with-spl.bin \
-          write 0x41c00000 ${fitImage}/fitImage.itb
+          write ${fitImage.ramAddress} ${fitImage}/fitImage.itb
       '';
     };
     card-write-spi-flash = pkgs.writeShellApplication {
@@ -47,7 +47,7 @@ inputs.nixpkgs.lib.mapAttrs (
       text = ''
         sunxi-fel -p \
           spiflash-write 0 ${uboot}/u-boot-sunxi-with-spl.bin \
-          spiflash-write 0x80000 ${fitImage}/fitImage.itb
+          spiflash-write ${fitImage.flashOffset} ${fitImage}/fitImage.itb
       '';
     };
   }
