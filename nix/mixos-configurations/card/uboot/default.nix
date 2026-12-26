@@ -1,14 +1,6 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 let
-  options = import ./options.nix {
-    inherit lib;
-    inherit (config.card) debug;
-  };
+  options = import ./options.nix lib;
 in
 {
   system.build.uboot = pkgs.buildUBoot {

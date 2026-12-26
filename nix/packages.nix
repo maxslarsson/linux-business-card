@@ -2,8 +2,7 @@ inputs:
 inputs.nixpkgs.lib.mapAttrs (
   _: pkgs:
   let
-    card = inputs.self.mixosConfigurations.card.config.system.build;
-    card-debug = inputs.self.mixosConfigurations.card-debug.config.system.build;
+    inherit (inputs.self.mixosConfigurations.card.config.system.build) fitImage uboot;
 
     # Compiles much faster.
     qemu = pkgs.qemu.override {
@@ -11,61 +10,45 @@ inputs.nixpkgs.lib.mapAttrs (
       hostCpuTargets = [ "arm-softmmu" ];
     };
 
-    bootInQemu =
-      name: build:
-      let
-        flashImage = pkgs.runCommand "flash.img" { } ''
-          # Erased flash is all ones.
-          head -c 8M /dev/zero | tr '\0' '\377' > $out
-          dd if=${build.uboot}/u-boot-sunxi-with-spl.bin of=$out conv=notrunc
-          dd if=${build.fitImage}/fitImage.itb of=$out bs=512K seek=1 conv=notrunc
-        '';
-      in
-      pkgs.writeShellApplication {
-        inherit name;
-        runtimeInputs = [ qemu ];
-        text = ''
-          # Ctrl-A x quits.
-          exec qemu-system-arm \
-            -M licheepi-zero \
-            -nographic \
-            -drive snapshot=on,format=raw,if=mtd,file=${flashImage} \
-            "$@"
-        '';
-      };
-
-    writeRam =
-      name: build:
-      pkgs.writeShellApplication {
-        inherit name;
-        runtimeInputs = [ pkgs.sunxi-tools ];
-        text = ''
-          sunxi-fel -p \
-            uboot ${build.uboot}/u-boot-sunxi-with-spl.bin \
-            write 0x41c00000 ${build.fitImage}/fitImage.itb
-        '';
-      };
-
-    writeSpiFlash =
-      name: build:
-      pkgs.writeShellApplication {
-        inherit name;
-        runtimeInputs = [ pkgs.sunxi-tools ];
-        text = ''
-          sunxi-fel -p \
-            spiflash-write 0 ${build.uboot}/u-boot-sunxi-with-spl.bin \
-            spiflash-write 0x80000 ${build.fitImage}/fitImage.itb
-        '';
-      };
+    flashImage = pkgs.runCommand "flash.img" { } ''
+      # Erased flash is all ones.
+      head -c 8M /dev/zero | tr '\0' '\377' > $out
+      dd if=${uboot}/u-boot-sunxi-with-spl.bin of=$out conv=notrunc
+      dd if=${fitImage}/fitImage.itb of=$out bs=512K seek=1 conv=notrunc
+    '';
   in
   {
-    card-qemu = bootInQemu "card-qemu" card;
-    card-debug-qemu = bootInQemu "card-debug-qemu" card-debug;
+    card-qemu = pkgs.writeShellApplication {
+      name = "card-qemu";
+      runtimeInputs = [ qemu ];
+      text = ''
+        # Ctrl-A x quits.
+        exec qemu-system-arm \
+          -M licheepi-zero \
+          -nographic \
+          -drive snapshot=on,format=raw,if=mtd,file=${flashImage} \
+          "$@"
+      '';
+    };
 
     # These need the card in FEL mode.
-    card-write-ram = writeRam "card-write-ram" card;
-    card-write-spi-flash = writeSpiFlash "card-write-spi-flash" card;
-    card-debug-write-ram = writeRam "card-debug-write-ram" card-debug;
-    card-debug-write-spi-flash = writeSpiFlash "card-debug-write-spi-flash" card-debug;
+    card-write-ram = pkgs.writeShellApplication {
+      name = "card-write-ram";
+      runtimeInputs = [ pkgs.sunxi-tools ];
+      text = ''
+        sunxi-fel -p \
+          uboot ${uboot}/u-boot-sunxi-with-spl.bin \
+          write 0x41c00000 ${fitImage}/fitImage.itb
+      '';
+    };
+    card-write-spi-flash = pkgs.writeShellApplication {
+      name = "card-write-spi-flash";
+      runtimeInputs = [ pkgs.sunxi-tools ];
+      text = ''
+        sunxi-fel -p \
+          spiflash-write 0 ${uboot}/u-boot-sunxi-with-spl.bin \
+          spiflash-write 0x80000 ${fitImage}/fitImage.itb
+      '';
+    };
   }
 ) inputs.self.legacyPackages

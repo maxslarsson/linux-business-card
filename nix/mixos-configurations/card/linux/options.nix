@@ -14,8 +14,7 @@ in
   # Without this, the SRAM driver prints an error at boot.
   MFD_SYSCON = yes;
 
-  # The serial console. U-Boot replaces CMDLINE with `quiet` unless card.debug is on.
-  CMDLINE = freeform "earlycon";
+  # The serial console.
   LOG_BUF_SHIFT = freeform "14";
   PRINTK = yes;
   SERIAL_8250 = yes;

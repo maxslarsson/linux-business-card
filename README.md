@@ -16,5 +16,3 @@ Put a card in FEL mode, the V3s's USB boot mode, and connect it over USB. Then b
 nix run .#card-write-ram
 nix run .#card-write-spi-flash
 ```
-
-For the debug build, replace `card` with `card-debug` in any of these. It prints the kernel log and gives you 2 seconds to stop U-Boot.

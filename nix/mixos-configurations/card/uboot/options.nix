@@ -1,4 +1,4 @@
-{ lib, debug }:
+lib:
 let
   inherit (lib.kernel) freeform no yes;
 
@@ -87,12 +87,5 @@ let
     SPI_FLASH_WINBOND = yes;
     SPL_SPI_SUNXI = yes;
   };
-
-  debugOptions = {
-    # Wait 2 s for a key.
-    BOOTDELAY = freeform "2";
-    # Let the kernel print its log.
-    USE_BOOTARGS = no;
-  };
 in
-disabled // enabled // lib.optionalAttrs debug debugOptions
+disabled // enabled
