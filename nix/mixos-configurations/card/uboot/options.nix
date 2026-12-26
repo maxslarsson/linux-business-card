@@ -4,18 +4,13 @@ let
 
   # sunxi's ramdisk_addr_r.
   fitAddr = "0x41c00000";
+  # Naming each part skips the lookup of the FIT's configuration.
+  bootm = "bootm ${fitAddr}:kernel :initrd :fdt";
   # Where to find the FIT: in RAM after a FEL boot, or in SPI flash.
   bootOrder = [
-    "test -n $fel_booted && setenv bootargs earlycon && bootm ${fitAddr}"
-    # Flash has no file sizes, so read the FIT's header to get its size.
-    (lib.concatStringsSep " && " [
-      "sf probe"
-      "sf read ${fitAddr} 0x80000 0x40"
-      "fdt addr ${fitAddr}"
-      "fdt header get fitsize totalsize"
-      "sf read ${fitAddr} 0x80000 $fitsize"
-      "bootm ${fitAddr}"
-    ])
+    "test -n $fel_booted && setenv bootargs earlycon && ${bootm}"
+    # default.nix fills in fitSize.
+    "sf probe && sf read ${fitAddr} 0x80000 @fitSize@ && ${bootm}"
   ];
 
   # Features the card doesn't use.
@@ -66,6 +61,7 @@ let
     "CMD_CYCLIC"
     "CMD_ELF"
     "CMD_EXPORTENV"
+    "CMD_FDT"
     "CMD_IMI"
     "CMD_IMPORTENV"
     "CMD_ITEST"
