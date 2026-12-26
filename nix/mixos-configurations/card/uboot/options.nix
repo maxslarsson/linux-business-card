@@ -6,7 +6,7 @@ let
   fitAddr = "0x41c00000";
   # Where to find the FIT: in RAM after a FEL boot, or in SPI flash.
   bootOrder = [
-    "test -n $fel_booted && bootm ${fitAddr}"
+    "test -n $fel_booted && setenv bootargs earlycon && bootm ${fitAddr}"
     # Flash has no file sizes, so read the FIT's header to get its size.
     (lib.concatStringsSep " && " [
       "sf probe"
