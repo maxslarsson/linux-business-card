@@ -8,6 +8,7 @@
   imports = [
     ./fit-image.nix
     ./sd-image.nix
+    ./spi-flash-image.nix
     ./uboot.nix
   ];
 

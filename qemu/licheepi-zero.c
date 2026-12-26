@@ -14,7 +14,6 @@
 #include "hw/arm/machines-qom.h"
 #include "hw/char/serial-mm.h"
 #include "hw/core/boards.h"
-#include "hw/core/loader.h"
 #include "hw/core/qdev-properties.h"
 #include "hw/core/sysbus.h"
 #include "hw/cpu/a15mpcore.h"
@@ -24,10 +23,12 @@
 #include "hw/rtc/allwinner-rtc.h"
 #include "hw/sd/allwinner-sdhost.h"
 #include "hw/sd/sd.h"
+#include "hw/ssi/ssi.h"
 #include "hw/timer/allwinner-a10-pit.h"
 #include "hw/watchdog/allwinner-wdt.h"
 #include "system/address-spaces.h"
 #include "system/block-backend.h"
+#include "system/reset.h"
 #include "system/system.h"
 #include "target/arm/cpu-qom.h"
 #include "target/arm/cpu.h"
@@ -38,6 +39,9 @@
 
 /* What the boot ROM loads. */
 #define SPL_SIZE (32 * KiB)
+/* Where it tells the SPL what it booted from. */
+#define SPL_BOOT_MEDIA 0x28
+enum { BOOTED_FROM_MMC0 = 0, BOOTED_FROM_SPI = 3 };
 
 /* U-Boot sizes the DRAM by checking which addresses wrap around. The mirrors are those addresses. */
 enum { ROW_BITS = 13, BANK_BITS = 2, PAGE_BITS = 11 };
@@ -130,14 +134,48 @@ static void v3s_dram_init(MemoryRegion *ram)
     }
 }
 
+static bool v3s_load_spl(DriveInfo *drive, int64_t offset, uint8_t boot_media)
+{
+    g_autofree uint8_t *spl = g_malloc(SPL_SIZE);
+    BlockBackend *blk;
+
+    if (!drive) {
+        return false;
+    }
+    blk = blk_by_legacy_dinfo(drive);
+    /* Finish any writes to the flash. */
+    blk_drain(blk);
+    if (blk_pread(blk, offset, SPL_SIZE, spl, 0) < 0 ||
+        memcmp(spl + 4, "eGON.BT0", 8) != 0) {
+        return false;
+    }
+    spl[SPL_BOOT_MEDIA] = boot_media;
+    address_space_write(&address_space_memory, 0, MEMTXATTRS_UNSPECIFIED, spl,
+                        SPL_SIZE);
+    return true;
+}
+
+/* Resets the devices, then does what the boot ROM does. */
+static void licheepi_zero_reset(MachineState *machine, ResetType type)
+{
+    address_space_set(&address_space_memory, 0, 0, SPL_SIZE,
+                      MEMTXATTRS_UNSPECIFIED);
+    qemu_devices_reset(type);
+
+    if (!v3s_load_spl(drive_get(IF_SD, 0, 0), 8 * KiB, BOOTED_FROM_MMC0) &&
+        !v3s_load_spl(drive_get(IF_MTD, 0, 0), 0, BOOTED_FROM_SPI)) {
+        warn_report("Nothing to boot from");
+    }
+}
+
 static void licheepi_zero_init(MachineState *machine)
 {
     static struct arm_boot_info boot_info = { .loader_start = V3S_DRAM };
     MemoryRegion *mem = get_system_memory();
     MemoryRegion *sram = g_new(MemoryRegion, 1);
     DriveInfo *sd = drive_get(IF_SD, 0, 0);
-    g_autofree uint8_t *spl = g_malloc0(SPL_SIZE);
-    DeviceState *cpu, *gic, *dev;
+    DriveInfo *mtd = drive_get(IF_MTD, 0, 0);
+    DeviceState *cpu, *gic, *dev, *flash;
 
     if (machine->ram_size != 64 * MiB) {
         error_report("The V3s has 64 MiB of RAM");
@@ -192,20 +230,29 @@ static void licheepi_zero_init(MachineState *machine)
     sysbus_connect_irq(SYS_BUS_DEVICE(dev), 0, qdev_get_gpio_in(gic, 60));
 
     if (sd) {
-        BlockBackend *blk = blk_by_legacy_dinfo(sd);
         DeviceState *card = qdev_new(TYPE_SD_CARD);
 
-        qdev_prop_set_drive_err(card, "drive", blk, &error_fatal);
+        qdev_prop_set_drive_err(card, "drive", blk_by_legacy_dinfo(sd),
+                                &error_fatal);
         qdev_realize_and_unref(card, qdev_get_child_bus(dev, "sd-bus"),
                                &error_fatal);
-
-        /* The boot ROM loads the SPL from 8 KiB. */
-        if (blk_pread(blk, 8 * KiB, SPL_SIZE, spl, 0) < 0) {
-            error_report("Could not read the SPL from the SD card");
-            exit(1);
-        }
-        rom_add_blob_fixed("v3s-spl", spl, SPL_SIZE, 0);
     }
+
+    dev = sysbus_create_varargs("v3s-spi", 0x01c68000,
+                                qdev_get_gpio_in(gic, 65),
+                                qdev_get_gpio_in(gic, 50), NULL);
+    sysbus_mmio_map(SYS_BUS_DEVICE(dev), 1, 0x01c02000);
+
+    /* The chip is blank without a drive. */
+    flash = qdev_new("w25q64");
+    if (mtd) {
+        qdev_prop_set_drive_err(flash, "drive", blk_by_legacy_dinfo(mtd),
+                                &error_fatal);
+    }
+    qdev_realize_and_unref(flash, qdev_get_child_bus(dev, "spi"),
+                           &error_fatal);
+    sysbus_connect_irq(SYS_BUS_DEVICE(dev), 2,
+                       qdev_get_gpio_in_named(flash, SSI_GPIO_CS, 0));
 
     boot_info.ram_size = machine->ram_size;
     arm_load_kernel(ARM_CPU(cpu), machine, &boot_info);
@@ -215,6 +262,7 @@ static void licheepi_zero_machine_init(MachineClass *mc)
 {
     mc->desc = "Lichee Pi Zero (Allwinner V3s)";
     mc->init = licheepi_zero_init;
+    mc->reset = licheepi_zero_reset;
     mc->block_default_type = IF_SD;
     mc->default_cpu_type = ARM_CPU_TYPE_NAME("cortex-a7");
     mc->default_ram_size = 64 * MiB;

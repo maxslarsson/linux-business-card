@@ -1,7 +1,21 @@
 inputs:
 let
+  inherit (inputs.nixpkgs) lib;
+  inherit (inputs.self.mixosConfigurations) card card-debug;
+
+  sdCard = { config, ... }: "if=sd,file=${config.system.build.sdImage}/sd.img";
+  spiFlash = { config, ... }: "if=mtd,file=${config.system.build.spiFlashImage}/flash.img";
+
+  # What each one boots from.
+  drives = {
+    card-qemu = sdCard card;
+    card-spi-flash-qemu = spiFlash card;
+    card-debug-qemu = sdCard card-debug;
+    card-debug-spi-flash-qemu = spiFlash card-debug;
+  };
+
   bootInQemu =
-    pkgs: name: mixosConfiguration:
+    pkgs: name: drive:
     let
       # Compiles much faster.
       qemu = pkgs.qemu.override {
@@ -16,12 +30,9 @@ let
         exec ${qemu}/bin/qemu-system-arm \
           -M licheepi-zero \
           -nographic \
-          -drive if=sd,snapshot=on,format=raw,file=${mixosConfiguration.config.system.build.sdImage}/sd.img \
+          -drive snapshot=on,format=raw,${drive} \
           "$@"
       '';
     };
 in
-inputs.nixpkgs.lib.mapAttrs (_: pkgs: {
-  card-qemu = bootInQemu pkgs "card-qemu" inputs.self.mixosConfigurations.card;
-  card-debug-qemu = bootInQemu pkgs "card-debug-qemu" inputs.self.mixosConfigurations.card-debug;
-}) inputs.self.legacyPackages
+lib.mapAttrs (_: pkgs: lib.mapAttrs (bootInQemu pkgs) drives) inputs.self.legacyPackages
