@@ -14,6 +14,8 @@ let
       "fdt addr ${fitAddr}"
       "fdt header get fitsize totalsize"
       "sf read ${fitAddr} 0x80000 $fitsize"
+      # Fails if Ctrl-C was pressed, which stops the boot.
+      "sleep 0.01"
       "bootm ${fitAddr}"
     ])
   ];
@@ -73,7 +75,7 @@ let
 
   enabled = {
     BOOTCOMMAND = freeform ''"${lib.concatStringsSep "; " bootOrder}"'';
-    # Boot at once, unless a key is held.
+    # Boot at once.
     BOOTDELAY = freeform "0";
     # Printing slows the boot.
     USE_BOOTARGS = yes;
