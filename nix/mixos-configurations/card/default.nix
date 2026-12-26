@@ -40,6 +40,9 @@
     services.syslogd.enable = false;
     services.klogd.enable = false;
 
+    # The card has no cron jobs.
+    services.crond.enable = false;
+
     init.shell = {
       tty = "console";
       action = "askfirst";
