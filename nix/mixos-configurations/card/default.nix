@@ -9,7 +9,6 @@
   imports = [
     ./fit-image.nix
     ./linux
-    ./sd-image.nix
     ./uboot
   ];
 

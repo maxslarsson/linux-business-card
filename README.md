@@ -4,17 +4,10 @@ A business card that runs Linux on an Allwinner V3s, built with Nix and [MixOS](
 
 You need Nix and an aarch64-linux builder. On a Mac, that's a Linux builder VM.
 
-Build the SD card image, `result/sd.img`:
-
-```sh
-nix build .#mixosConfigurations.card.config.system.build.sdImage
-```
-
-Boot it in QEMU from the SD card or SPI flash (Ctrl-A, then X to quit):
+Boot the card's image in QEMU (Ctrl-A, then X to quit):
 
 ```sh
 nix run .#card-qemu
-nix run .#card-spi-flash-qemu
 ```
 
 Put a card in FEL mode, the V3s's USB boot mode, and connect it over USB. Then boot it from RAM, or write the image to its SPI flash:

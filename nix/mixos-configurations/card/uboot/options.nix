@@ -4,10 +4,9 @@ let
 
   # sunxi's ramdisk_addr_r.
   fitAddr = "0x41c00000";
-  # Where to find the FIT: in RAM after a FEL boot, on the SD card, or in SPI flash.
+  # Where to find the FIT: in RAM after a FEL boot, or in SPI flash.
   bootOrder = [
     "test -n $fel_booted && bootm ${fitAddr}"
-    "load mmc 0:1 ${fitAddr} fitImage.itb && bootm ${fitAddr}"
     # Flash has no file sizes, so read the FIT's header to get its size.
     (lib.concatStringsSep " && " [
       "sf probe"
@@ -25,28 +24,29 @@ let
     "BOOTSTD"
     "CMD_SYSBOOT"
     "DISTRO_DEFAULTS"
-    "EFI_LOADER"
     "BOOTM_PLAN9"
     "BOOTM_RTEMS"
     "BOOTM_VXWORKS"
 
-    # Other filesystems and partition tables.
+    # Filesystems and partition tables.
     "CMD_EXT2"
     "CMD_EXT4"
+    "CMD_FAT"
+    "CMD_FS_GENERIC"
     "FS_EXT4"
+    "FS_FAT"
     "CMD_GPT"
+    "DOS_PARTITION"
     "EFI_PARTITION"
     "ISO_PARTITION"
 
-    # Saving settings, and writing to the SD card.
+    # Saving settings.
     "ENV_IS_IN_FAT"
     "ENV_IS_IN_SPI_FLASH"
-    "FAT_WRITE"
-    "MMC_HW_PARTITIONING"
-    "MMC_WRITE"
 
     # Hardware.
     "I2C"
+    "MMC"
     "USB"
 
     # FIT features.
@@ -56,7 +56,6 @@ let
 
     # Commands.
     "CMD_BIND"
-    "CMD_BLOCK_CACHE"
     "CMD_CYCLIC"
     "CMD_ELF"
     "CMD_EXPORTENV"

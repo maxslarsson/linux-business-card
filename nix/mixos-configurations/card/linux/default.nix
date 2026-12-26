@@ -13,7 +13,6 @@ let
     defconfig = "tinyconfig";
     structuredExtraConfig = import ./options.nix lib;
     enableCommonConfig = false;
-    # Fail if an option doesn't take effect.
     ignoreConfigErrors = false;
   };
 in

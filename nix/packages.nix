@@ -12,23 +12,6 @@ inputs.nixpkgs.lib.mapAttrs (
     };
 
     bootInQemu =
-      name: drive:
-      pkgs.writeShellApplication {
-        inherit name;
-        runtimeInputs = [ qemu ];
-        text = ''
-          # Ctrl-A x quits.
-          exec qemu-system-arm \
-            -M licheepi-zero \
-            -nographic \
-            -drive snapshot=on,format=raw,${drive} \
-            "$@"
-        '';
-      };
-
-    bootFromSdCard = name: build: bootInQemu name "if=sd,file=${build.sdImage}/sd.img";
-
-    bootFromSpiFlash =
       name: build:
       let
         flashImage = pkgs.runCommand "flash.img" { } ''
@@ -38,7 +21,18 @@ inputs.nixpkgs.lib.mapAttrs (
           dd if=${build.fitImage}/fitImage.itb of=$out bs=512K seek=1 conv=notrunc
         '';
       in
-      bootInQemu name "if=mtd,file=${flashImage}";
+      pkgs.writeShellApplication {
+        inherit name;
+        runtimeInputs = [ qemu ];
+        text = ''
+          # Ctrl-A x quits.
+          exec qemu-system-arm \
+            -M licheepi-zero \
+            -nographic \
+            -drive snapshot=on,format=raw,if=mtd,file=${flashImage} \
+            "$@"
+        '';
+      };
 
     writeRam =
       name: build:
@@ -65,10 +59,8 @@ inputs.nixpkgs.lib.mapAttrs (
       };
   in
   {
-    card-qemu = bootFromSdCard "card-qemu" card;
-    card-spi-flash-qemu = bootFromSpiFlash "card-spi-flash-qemu" card;
-    card-debug-qemu = bootFromSdCard "card-debug-qemu" card-debug;
-    card-debug-spi-flash-qemu = bootFromSpiFlash "card-debug-spi-flash-qemu" card-debug;
+    card-qemu = bootInQemu "card-qemu" card;
+    card-debug-qemu = bootInQemu "card-debug-qemu" card-debug;
 
     # These need the card in FEL mode.
     card-write-ram = writeRam "card-write-ram" card;

@@ -18,4 +18,4 @@ jobs:
         with:
           use-flakehub: false
           use-gha-cache: true
-      - run: nix build --print-build-logs .#card-qemu .#card-spi-flash-qemu .#card-debug-qemu .#card-debug-spi-flash-qemu
+      - run: nix build --print-build-logs .#card-qemu .#card-debug-qemu

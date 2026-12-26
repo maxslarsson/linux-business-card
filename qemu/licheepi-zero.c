@@ -21,8 +21,6 @@
 #include "hw/misc/allwinner-h3-sysctrl.h"
 #include "hw/misc/unimp.h"
 #include "hw/rtc/allwinner-rtc.h"
-#include "hw/sd/allwinner-sdhost.h"
-#include "hw/sd/sd.h"
 #include "hw/ssi/ssi.h"
 #include "hw/timer/allwinner-a10-pit.h"
 #include "hw/watchdog/allwinner-wdt.h"
@@ -41,7 +39,7 @@
 #define SPL_SIZE (32 * KiB)
 /* Where it tells the SPL what it booted from. */
 #define SPL_BOOT_MEDIA 0x28
-enum { BOOTED_FROM_MMC0 = 0, BOOTED_FROM_SPI = 3 };
+#define BOOTED_FROM_SPI 3
 
 /*
  * U-Boot sizes the DRAM by checking which addresses wrap around. The mirrors
@@ -137,9 +135,10 @@ static void v3s_dram_init(MemoryRegion *ram)
     }
 }
 
-static bool v3s_load_spl(DriveInfo *drive, int64_t offset, uint8_t boot_media)
+static bool v3s_load_spl(void)
 {
     g_autofree uint8_t *spl = g_malloc(SPL_SIZE);
+    DriveInfo *drive = drive_get(IF_MTD, 0, 0);
     BlockBackend *blk;
 
     if (!drive) {
@@ -148,11 +147,11 @@ static bool v3s_load_spl(DriveInfo *drive, int64_t offset, uint8_t boot_media)
     blk = blk_by_legacy_dinfo(drive);
     /* Finish any writes to the flash. */
     blk_drain(blk);
-    if (blk_pread(blk, offset, SPL_SIZE, spl, 0) < 0 ||
+    if (blk_pread(blk, 0, SPL_SIZE, spl, 0) < 0 ||
         memcmp(spl + 4, "eGON.BT0", 8) != 0) {
         return false;
     }
-    spl[SPL_BOOT_MEDIA] = boot_media;
+    spl[SPL_BOOT_MEDIA] = BOOTED_FROM_SPI;
     address_space_write(&address_space_memory, 0, MEMTXATTRS_UNSPECIFIED, spl,
                         SPL_SIZE);
     return true;
@@ -165,8 +164,7 @@ static void licheepi_zero_reset(MachineState *machine, ResetType type)
                       MEMTXATTRS_UNSPECIFIED);
     qemu_devices_reset(type);
 
-    if (!v3s_load_spl(drive_get(IF_SD, 0, 0), 8 * KiB, BOOTED_FROM_MMC0) &&
-        !v3s_load_spl(drive_get(IF_MTD, 0, 0), 0, BOOTED_FROM_SPI)) {
+    if (!v3s_load_spl()) {
         warn_report("Nothing to boot from");
     }
 }
@@ -176,7 +174,6 @@ static void licheepi_zero_init(MachineState *machine)
     static struct arm_boot_info boot_info = { .loader_start = V3S_DRAM };
     MemoryRegion *mem = get_system_memory();
     MemoryRegion *sram = g_new(MemoryRegion, 1);
-    DriveInfo *sd = drive_get(IF_SD, 0, 0);
     DriveInfo *mtd = drive_get(IF_MTD, 0, 0);
     DeviceState *cpu, *gic, *dev, *flash;
 
@@ -225,22 +222,6 @@ static void licheepi_zero_init(MachineState *machine)
     serial_mm_init(mem, 0x01c28000, 2, qdev_get_gpio_in(gic, 0), 115200,
                    serial_hd(0), DEVICE_LITTLE_ENDIAN);
 
-    dev = qdev_new(TYPE_AW_SDHOST_SUN5I);
-    object_property_set_link(OBJECT(dev), "dma-memory", OBJECT(mem),
-                             &error_fatal);
-    sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
-    sysbus_mmio_map(SYS_BUS_DEVICE(dev), 0, 0x01c0f000);
-    sysbus_connect_irq(SYS_BUS_DEVICE(dev), 0, qdev_get_gpio_in(gic, 60));
-
-    if (sd) {
-        DeviceState *card = qdev_new(TYPE_SD_CARD);
-
-        qdev_prop_set_drive_err(card, "drive", blk_by_legacy_dinfo(sd),
-                                &error_fatal);
-        qdev_realize_and_unref(card, qdev_get_child_bus(dev, "sd-bus"),
-                               &error_fatal);
-    }
-
     dev = sysbus_create_varargs("v3s-spi", 0x01c68000,
                                 qdev_get_gpio_in(gic, 65),
                                 qdev_get_gpio_in(gic, 50), NULL);
@@ -266,7 +247,7 @@ static void licheepi_zero_machine_init(MachineClass *mc)
     mc->desc = "Lichee Pi Zero (Allwinner V3s)";
     mc->init = licheepi_zero_init;
     mc->reset = licheepi_zero_reset;
-    mc->block_default_type = IF_SD;
+    mc->block_default_type = IF_MTD;
     mc->default_cpu_type = ARM_CPU_TYPE_NAME("cortex-a7");
     mc->default_ram_size = 64 * MiB;
     mc->default_ram_id = "licheepi-zero.ram";
