@@ -31,6 +31,10 @@ in
   SPI = yes;
   SPI_SUN6I = yes;
 
+  # Linux reboots the V3s with its watchdog.
+  SUNXI_WATCHDOG = yes;
+  WATCHDOG = yes;
+
   # Unpacks much faster than xz.
   KERNEL_GZIP = yes;
 
