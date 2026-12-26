@@ -43,7 +43,10 @@
 #define SPL_BOOT_MEDIA 0x28
 enum { BOOTED_FROM_MMC0 = 0, BOOTED_FROM_SPI = 3 };
 
-/* U-Boot sizes the DRAM by checking which addresses wrap around. The mirrors are those addresses. */
+/*
+ * U-Boot sizes the DRAM by checking which addresses wrap around. The mirrors
+ * are those addresses.
+ */
 enum { ROW_BITS = 13, BANK_BITS = 2, PAGE_BITS = 11 };
 
 enum {
