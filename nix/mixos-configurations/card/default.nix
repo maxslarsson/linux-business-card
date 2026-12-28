@@ -22,7 +22,7 @@
     };
     overlays = [
       inputs.mixos.overlays.default
-      inputs.self.overlays.card
+      (import ./busybox.nix)
     ];
   };
 
