@@ -23,28 +23,27 @@
         "pyproject-nix": "pyproject-nix"
       },
       "locked": {
-        "lastModified": 1798181876,
-        "narHash": "sha256-kI1STOPoBWk4IOWtUZvparTZhhrOM+NH55UKbDFtQzA=",
-        "ref": "netlink-seq-time32",
-        "rev": "44d5c805477ccaeeed3275f8f3dd30e8fa11a019",
+        "lastModified": 1798488950,
+        "narHash": "sha256-kYVNsEmw1msMRD/Xqf3VmaElV7T7CNHUZnHkR1GLbYQ=",
+        "ref": "refs/heads/main",
+        "rev": "b2d45fabd8c2da160fd41c8898d5b28c1dd0b61b",
         "shallow": true,
         "type": "git",
-        "url": "https://codeberg.org/maxslarsson/mixos"
+        "url": "https://codeberg.org/jmbaur/mixos"
       },
       "original": {
-        "ref": "netlink-seq-time32",
         "shallow": true,
         "type": "git",
-        "url": "https://codeberg.org/maxslarsson/mixos"
+        "url": "https://codeberg.org/jmbaur/mixos"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1798133650,
-        "narHash": "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "lastModified": 1798271609,
+        "narHash": "sha256-ImXzMF0uU8QIoXfKlrcpfTsa22ICVBPxGHyh2TgRhAQ=",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1151249.cdaea047fcab/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1152056.08188e722768/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",

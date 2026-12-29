@@ -2,7 +2,7 @@
   description = "A MixOS image for a Linux business card built on the Allwinner V3s";
 
   inputs = {
-    mixos.url = "git+https://codeberg.org/maxslarsson/mixos?ref=netlink-seq-time32&shallow=1";
+    mixos.url = "git+https://codeberg.org/jmbaur/mixos?shallow=1";
     nixpkgs.follows = "mixos/nixpkgs";
   };
 
