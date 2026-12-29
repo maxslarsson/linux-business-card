@@ -1,9 +1,4 @@
-{
-  config,
-  inputs,
-  pkgs,
-  ...
-}:
+{ inputs, ... }:
 {
   imports = [
     ./fit-image.nix
@@ -28,15 +23,10 @@
 
   # The longest the V3s's watchdog can wait.
   boot.watchdog.timeout = 16;
-  services.watchdog.run = pkgs.writeScript "watchdog-run" ''
-    #!/bin/sh
-    exec /bin/watchdog -F -T ${toString config.boot.watchdog.timeout} -t 5 /dev/watchdog
-  '';
 
   # These need sockets, which the kernel leaves out.
   services.mdev.enable = false;
   services.syslogd.enable = false;
-  services.klogd.enable = false;
 
   # The card has no cron jobs.
   services.crond.enable = false;
